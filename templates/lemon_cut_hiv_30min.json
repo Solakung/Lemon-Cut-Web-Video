@@ -22,7 +22,7 @@
     }
   },
   "bgm": {
-    "track": "upbeat_indie",
+    "track": "auto_mood",
     "volume": 0.2,
     "ducking": true
   },

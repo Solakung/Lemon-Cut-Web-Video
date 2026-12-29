@@ -1,11 +1,14 @@
 /**
- * Shared HTML5 Canvas Video Renderer for Lemon-Cut NotebookLM Studio.
- * Supports:
- *   - Aspect Ratios: "16:9" (Landscape 1280x720 / 1920x1080) & "9:16" (Portrait TikTok/Reels/Shorts 720x1280 / 1080x1920)
- *   - Themes:
- *       1. "notebooklm" : Editorial NotebookLM Video Overview (slides, bullet reveals, Ken Burns, animated zero-token infographics, 2-host live waveform, Thai word-boundary subtitles)
- *       2. "storytime"  : Upgraded Lemon-Cut Crayon Chibi Storytime (chibi sprites, sketchbook info cards, speed lines, comic pop-ups)
- * Runs identically in live browser preview and headless Playwright -> FFmpeg MP4 export!
+ * Lemon-Cut Studio v3 — Broadcast-Grade HTML5 Canvas Video Renderer
+ * Supports 16:9 (Landscape) & 9:16 (Portrait TikTok/Reels/Shorts) identically in live preview and FFmpeg MP4 export!
+ *
+ * Upgraded Cinematic Stage Engine (6 dynamic visual modes + zero extra API tokens):
+ *   1. Act Title Bumper Overlay    : Punchy animated Chapter Title Card on the opening 1.15s of every new Act (Acts 1–18)
+ *   2. Quiz Show Stage             : Game-show spotlights, live 3–2–1 countdown bar, A/B/C/D cards, celebratory Confetti burst on answers
+ *   3. Smartphone Chat Stage       : Animated dark smartphone UI with popping chat bubbles & cyber warning banner (Act 12 / Sextortion / Grooming)
+ *   4. Myth/Fact & Flag Stamp      : Spring-slammed rubber stamps ("MYTH! พัง!", "FACT! ชัวร์!", "RED FLAG!", "GREEN FLAG!")
+ *   5. Two-Character Banter + Meme : Both ตัวเอก & ไอ้จืด on screen with spring overshoot entrances, mirror-flip layout variety, & deadpan spotlight cut-in
+ *   6. Animated Backgrounds & FX   : Moving comic stripes, swirling spotlights, emotion particles (stars, bolts, sweat, siren flashes), diagonal transitions
  */
 (function (global) {
   "use strict";
@@ -19,18 +22,25 @@
       ? new Intl.Segmenter("th", { granularity: "word" })
       : null;
 
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
+
   function easeOutCubic(x) {
-    const t = Math.max(0, Math.min(1, x));
+    const t = clamp01(x);
     return 1 - Math.pow(1 - t, 3);
   }
 
-  function easeInOutQuad(x) {
-    const t = Math.max(0, Math.min(1, x));
-    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  function easeOutBack(x) {
+    const t = clamp01(x);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
   }
 
-  function clamp01(v) {
-    return Math.max(0, Math.min(1, v));
+  function easeInOutQuad(x) {
+    const t = clamp01(x);
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   }
 
   function segmentText(text) {
@@ -68,9 +78,7 @@
         current = test;
       }
     }
-    if (current.trim()) {
-      lines.push(current.trim());
-    }
+    if (current.trim()) lines.push(current.trim());
     return lines.slice(0, maxLines);
   }
 
@@ -148,7 +156,55 @@
     return { entry: last, localT: last ? last.duration : 0, prevEntry: null };
   }
 
-  // ==================== DRAWING PRIMITIVES ====================
+  // ==================== STAGE CLASSIFICATION & HELPERS ====================
+
+  function detectStageMode(sc) {
+    const title = String(sc.title || "");
+    const titleUp = title.toUpperCase();
+    const popUp = String(sc.popText || "").toUpperCase();
+    const chap = String(sc.chapter || "");
+
+    if (titleUp.includes("QUIZ #") || popUp.includes("QUIZ #") || popUp.includes("FINAL QUIZ")) {
+      return "quiz_question";
+    }
+    if (title.includes("เฉลย #") || title.includes("เฉลย:") || popUp.includes("เฉลย:")) {
+      return "quiz_answer";
+    }
+    if (
+      sc.prop === "prop_sextortion" ||
+      titleUp.includes("SEXTORTION") ||
+      titleUp.includes("GROOMING") ||
+      title.includes("ฟิชชิ่ง") ||
+      title.includes("รูปลับ") ||
+      title.includes("แชท") ||
+      popUp.includes("SEXTORTION") ||
+      popUp.includes("GROOMING")
+    ) {
+      return "cyber_chat";
+    }
+    return "standard";
+  }
+
+  function detectRubberStamp(sc) {
+    const title = String(sc.title || "");
+    const titleUp = title.toUpperCase();
+    const pop = String(sc.popText || "");
+    const popUp = pop.toUpperCase();
+
+    if (titleUp.includes("MYTH:") || titleUp.includes("MYTH VS")) {
+      return { text: "MYTH! ความเชื่อผิด", color: "#EF4444", bg: "rgba(239,68,68,0.16)" };
+    }
+    if (titleUp.includes("FACT:")) {
+      return { text: "FACT! ความจริง", color: "#10B981", bg: "rgba(16,185,129,0.18)" };
+    }
+    if (title.includes("ธงแดง") || titleUp.includes("RED FLAG") || popUp.includes("RED FLAG") || popUp.includes("GASLIGHTING")) {
+      return { text: "RED FLAG!", color: "#EF4444", bg: "rgba(239,68,68,0.18)" };
+    }
+    if (title.includes("ธงเขียว") || titleUp.includes("GREEN FLAG") || popUp.includes("GREEN FLAG")) {
+      return { text: "GREEN FLAG!", color: "#10B981", bg: "rgba(16,185,129,0.18)" };
+    }
+    return null;
+  }
 
   function drawRoundedRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -166,24 +222,682 @@
 
   function drawBottomProgress(ctx, w, h, project, globalTime, totalDuration, accent) {
     const barH = Math.max(6, Math.round(Math.min(w, h) * 0.008));
-    ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
     ctx.fillRect(0, h - barH, w, barH);
     const pct = clamp01(globalTime / Math.max(0.01, totalDuration));
     ctx.fillStyle = accent || "#F59E0B";
     ctx.fillRect(0, h - barH, w * pct, barH);
 
+    // Draw subtle chapter tick marks only where Act changes (cleaner for 245 scenes!)
     let acc = 0;
-    ctx.fillStyle = "rgba(11, 15, 23, 0.7)";
+    let lastAct = null;
+    ctx.fillStyle = "rgba(11, 15, 23, 0.78)";
     (project.scenes || []).forEach((sc, i) => {
-      acc += sc.duration || 3;
-      if (i < project.scenes.length - 1) {
+      if (i > 0 && sc.act !== lastAct) {
         const x = (acc / Math.max(0.01, totalDuration)) * w;
-        ctx.fillRect(x, h - barH, 2, barH);
+        ctx.fillRect(x, h - barH, 3, barH);
       }
+      lastAct = sc.act;
+      acc += sc.duration || 3;
     });
   }
 
-  // ==================== ZERO-TOKEN PROCEDURAL INFOGRAPHIC CARDS ====================
+  function getChibiSpriteUrl(sc, forceSpeaker = null) {
+    const sp = forceSpeaker || sc.speaker;
+    if (sp === "host_b") {
+      return sc.fx === "cricket" || sc.mood === "deadpan"
+        ? "/assets/sprites/jued_tea.png"
+        : "/assets/sprites/jued_point.png";
+    }
+    if (sc.mood === "shock" || sc.mood === "panic" || sc.mood === "sketch_bw") return "/assets/sprites/protag_shock.png";
+    if (sc.mood === "serious") return "/assets/sprites/protag_serious.png";
+    if (sc.mood === "dry" || sc.mood === "tired") return "/assets/sprites/protag_dry.png";
+    return "/assets/sprites/protag_cheeky.png";
+  }
+
+  // ==================== ANIMATED BACKGROUNDS & EMOTION PARTICLES ====================
+
+  function drawAnimatedComicBackdrop(ctx, w, h, sc, localT, globalTime) {
+    const flashSwap = sc.cam === "zoom_slam" && sc.bg === "#ef4444" && Math.floor(localT * 10) % 2 === 1;
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, flashSwap ? sc.bg2 || "#0f172a" : sc.bg || "#ffe135");
+    grad.addColorStop(1, flashSwap ? sc.bg || "#ef4444" : sc.bg2 || "#facc15");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Moving diagonal subtle comic stripes
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
+    const stripeW = Math.max(46, Math.round(w * 0.048));
+    const drift = (globalTime * 28) % (stripeW * 2);
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(-0.28);
+    const diag = Math.hypot(w, h);
+    for (let x = -diag; x < diag; x += stripeW * 2) {
+      ctx.fillRect(x + drift, -diag, stripeW, diag * 2);
+    }
+    ctx.restore();
+
+    // Subtle animated comic halftone dots
+    const unit = Math.min(w, h) / 720;
+    const step = 44 * unit;
+    const dotShift = (globalTime * 10) % step;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.055)";
+    for (let gx = -step + dotShift; gx < w + step; gx += step) {
+      for (let gy = 20 * unit; gy < h; gy += step) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, 2.8 * unit, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Soft studio vignette to pull focus toward center stage
+    const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.hypot(w, h) * 0.62);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(10,15,28,0.22)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function drawSpeedLines(ctx, w, h, t, color) {
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(3, Math.min(w, h) * 0.004);
+    const maxR = Math.hypot(w, h) * 0.62;
+    const minR = Math.min(w, h) * 0.31;
+    for (let i = 0; i < 28; i++) {
+      const ang = (i / 28) * Math.PI * 2 + Math.sin(t * 14 + i) * 0.03;
+      const r1 = minR + ((i * 37 + Math.floor(t * 120)) % 90);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+      ctx.lineTo(Math.cos(ang) * maxR, Math.sin(ang) * maxR);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawEmotionParticles(ctx, w, h, sc, localT, globalTime) {
+    const unit = Math.min(w, h) / 720;
+    const mood = sc.mood || "cheeky";
+    const fx = sc.fx || "";
+
+    // 1. Siren / Alarm alternating red & blue emergency glow at top corners
+    if (fx === "siren" || fx === "alarm") {
+      const pulse = Math.sin(globalTime * 14) > 0;
+      ctx.save();
+      const gL = ctx.createRadialGradient(0, 0, 10, 0, 0, w * 0.42);
+      gL.addColorStop(0, pulse ? "rgba(239, 68, 68, 0.42)" : "rgba(59, 130, 246, 0.16)");
+      gL.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gL;
+      ctx.fillRect(0, 0, w, h * 0.6);
+
+      const gR = ctx.createRadialGradient(w, 0, 10, w, 0, w * 0.42);
+      gR.addColorStop(0, !pulse ? "rgba(239, 68, 68, 0.42)" : "rgba(59, 130, 246, 0.34)");
+      gR.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gR;
+      ctx.fillRect(0, 0, w, h * 0.6);
+      ctx.restore();
+    }
+
+    // 2. Sparkle / Chime twinkling 4-point golden stars
+    if (mood === "sparkle" || fx === "chime" || fx === "fanfare") {
+      ctx.save();
+      for (let i = 0; i < 10; i++) {
+        const px = ((i * 197 + 83) % 92 + 4) / 100 * w;
+        const py = (((i * 131 + 41) % 62 + 8) / 100 * h) - ((globalTime * 18 + i * 25) % 45);
+        const s = (0.55 + 0.55 * Math.sin(globalTime * 5.2 + i * 1.4)) * unit;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(s, s);
+        ctx.rotate(globalTime * 0.9 + i);
+        ctx.fillStyle = i % 2 === 0 ? "#FFE135" : "#2DD4BF";
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = (k * Math.PI) / 2;
+          const ox = Math.cos(a) * 13, oy = Math.sin(a) * 13;
+          const ix = Math.cos(a + Math.PI / 4) * 4.5, iy = Math.sin(a + Math.PI / 4) * 4.5;
+          if (k === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy);
+          ctx.lineTo(ix, iy);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // 3. Shock / Panic floating comic exclamation & lightning bolts
+    if (mood === "shock" || mood === "panic") {
+      ctx.save();
+      ctx.font = `800 ${Math.round(34 * unit)}px ${FONT_DISPLAY}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const marks = ["!", "?!", "⚡", "!"];
+      marks.forEach((m, i) => {
+        const px = w * (0.12 + i * 0.25);
+        const py = h * 0.16 + Math.sin(globalTime * 9 + i * 2.1) * 10 * unit;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(Math.sin(globalTime * 7 + i) * 0.18);
+        ctx.lineWidth = 5 * unit;
+        ctx.strokeStyle = "#0F172A";
+        ctx.strokeText(m, 0, 0);
+        ctx.fillStyle = i % 2 === 0 ? "#FFE135" : "#FB7185";
+        ctx.fillText(m, 0, 0);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+  }
+
+  function drawRubberStamp(ctx, w, h, stamp, localT, isPortrait) {
+    if (!stamp) return;
+    const unit = Math.min(w, h) / 720;
+    const slamT = clamp01((localT - 0.18) / 0.22);
+    if (slamT <= 0.01) return;
+    const scale = 2.1 - 1.1 * easeOutBack(slamT);
+    const alpha = Math.min(1, slamT * 2.5);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(isPortrait ? w * 0.72 : w * 0.50, isPortrait ? h * 0.21 : h * 0.14);
+    ctx.rotate(-0.12);
+    ctx.scale(scale, scale);
+
+    ctx.font = `800 ${Math.round(25 * unit)}px ${FONT_DISPLAY}`;
+    const tw = ctx.measureText(stamp.text).width + 40 * unit;
+    const th = 50 * unit;
+
+    ctx.fillStyle = stamp.bg;
+    ctx.strokeStyle = stamp.color;
+    ctx.lineWidth = 5 * unit;
+    drawRoundedRect(ctx, -tw / 2, -th / 2, tw, th, 10 * unit);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = stamp.color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(stamp.text, 0, 2 * unit);
+    ctx.restore();
+  }
+
+  // ==================== SPECIAL STAGE 1: QUIZ SHOW (ACT 16) ====================
+
+  function drawConfetti(ctx, w, h, localT, globalTime) {
+    const colors = ["#FFE135", "#2DD4BF", "#FB7185", "#38BDF8", "#A3E635", "#F97316"];
+    ctx.save();
+    for (let i = 0; i < 38; i++) {
+      const seed = i * 73.13;
+      const startX = ((Math.sin(seed) * 0.5 + 0.5) * 0.94 + 0.03) * w;
+      const fallSpeed = 120 + (i % 6) * 42;
+      const y = ((localT * fallSpeed + (i * 47) % h) % (h + 60)) - 30;
+      const x = startX + Math.sin(globalTime * 4 + i) * 24;
+      const rot = globalTime * (3 + (i % 4)) + i;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fillRect(-7, -4, 14, 8);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function renderQuizShowStage(ctx, w, h, project, entry, localT, globalTime, totalDuration, cache, isAnswer) {
+    const isPortrait = h > w;
+    const sc = entry.scene;
+    const dur = entry.duration;
+    const progress = clamp01(localT / dur);
+    const enterSpring = easeOutBack(clamp01(localT / 0.42));
+    const unit = Math.min(w, h) / 720;
+    const talking = localT > 0.06 && localT < Math.max(0.5, (sc.audioDuration || dur * 0.88) + 0.05);
+
+    // 1. TV Game Show Studio Background + Sweeping Spotlights
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    if (isAnswer) {
+      bg.addColorStop(0, "#052E2B");
+      bg.addColorStop(0.5, "#0F172A");
+      bg.addColorStop(1, "#0B1320");
+    } else {
+      bg.addColorStop(0, "#111827");
+      bg.addColorStop(0.5, "#1E1B4B");
+      bg.addColorStop(1, "#0F172A");
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Sweeping studio light beams
+    ctx.save();
+    for (let b = 0; b < 3; b++) {
+      const bx = w * (0.2 + b * 0.3);
+      const sway = Math.sin(globalTime * (1.2 + b * 0.4) + b) * 0.25;
+      ctx.save();
+      ctx.translate(bx, -20);
+      ctx.rotate(sway);
+      const beam = ctx.createLinearGradient(0, 0, 0, h * 0.9);
+      beam.addColorStop(0, isAnswer ? "rgba(45, 212, 191, 0.22)" : "rgba(255, 225, 53, 0.18)");
+      beam.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(-25, 0);
+      ctx.lineTo(25, 0);
+      ctx.lineTo(150 * unit, h);
+      ctx.lineTo(-150 * unit, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    if (isAnswer) {
+      drawConfetti(ctx, w, h, localT, globalTime);
+    }
+
+    // 2. Game Show Header Banner + Countdown Bar (on Question) or Winner Badge (on Answer)
+    const padX = w * 0.05;
+    const headerY = h * 0.04;
+    const headerH = (isPortrait ? 58 : 54) * unit;
+
+    ctx.save();
+    ctx.fillStyle = isAnswer ? "#10B981" : "#FFE135";
+    ctx.strokeStyle = "#0F172A";
+    ctx.lineWidth = 4 * unit;
+    drawRoundedRect(ctx, padX, headerY, w - padX * 2, headerH, 16 * unit);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#0F172A";
+    ctx.font = `800 ${Math.round(24 * unit)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const hdrTitle = isAnswer ? "✓ เฉลยคำตอบ! • แหกตำนาน QUIZ SHOW" : "★ แหกตำนาน QUIZ SHOW • คิดให้ไว!";
+    ctx.fillText(hdrTitle, padX + 22 * unit, headerY + headerH / 2 + 1);
+
+    // Live Countdown pill on right side of banner!
+    if (!isAnswer) {
+      const remain = Math.max(0, Math.ceil((1 - progress) * 5));
+      const pillText = remain > 0 ? `⏱ ${remain} วิ` : "⏱ หมดเวลา!";
+      ctx.fillStyle = remain <= 2 ? "#EF4444" : "#0F172A";
+      const pw = 128 * unit;
+      drawRoundedRect(ctx, w - padX - pw - 10 * unit, headerY + 7 * unit, pw, headerH - 14 * unit, 10 * unit);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.font = `800 ${Math.round(20 * unit)}px ${FONT_DISPLAY}`;
+      ctx.fillText(pillText, w - padX - pw / 2 - 10 * unit, headerY + headerH / 2 + 1);
+    } else if (sc.keyStat) {
+      ctx.fillStyle = "#0F172A";
+      const pw = 160 * unit;
+      drawRoundedRect(ctx, w - padX - pw - 10 * unit, headerY + 7 * unit, pw, headerH - 14 * unit, 10 * unit);
+      ctx.fill();
+      ctx.fillStyle = "#FFE135";
+      ctx.textAlign = "center";
+      ctx.font = `800 ${Math.round(20 * unit)}px ${FONT_DISPLAY}`;
+      ctx.fillText(sc.keyStat.slice(0, 14), w - padX - pw / 2 - 10 * unit, headerY + headerH / 2 + 1);
+    }
+    ctx.restore();
+
+    // Countdown progress bar right underneath header (on Question)
+    if (!isAnswer) {
+      const barY = headerY + headerH + 10 * unit;
+      const barW = w - padX * 2;
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      drawRoundedRect(ctx, padX, barY, barW, 10 * unit, 999);
+      ctx.fill();
+      const remRatio = clamp01(1 - progress);
+      ctx.fillStyle = remRatio < 0.3 ? "#EF4444" : "#FFE135";
+      drawRoundedRect(ctx, padX, barY, barW * remRatio, 10 * unit, 999);
+      ctx.fill();
+    }
+
+    // 3. Quiz Main Card (Question / Answer + Bullets as Choice Boxes) + Host Character
+    const stageY = headerY + headerH + (isAnswer ? 24 : 34) * unit;
+    const cardW = isPortrait ? w - padX * 2 : w * 0.57;
+    const cardX = isPortrait ? padX : padX;
+
+    ctx.save();
+    ctx.translate(0, (1 - enterSpring) * 20);
+
+    // Main Question/Answer Board
+    const titleFont = Math.round((isPortrait ? 32 : 34) * unit);
+    ctx.font = `800 ${titleFont}px ${FONT_DISPLAY}`;
+    const qLines = wrapThaiText(ctx, sc.title || sc.popText, cardW - 44 * unit, 2);
+    const boardH = Math.max(106 * unit, qLines.length * titleFont * 1.3 + 44 * unit);
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    ctx.strokeStyle = isAnswer ? "#2DD4BF" : "#FFE135";
+    ctx.lineWidth = 3.5 * unit;
+    drawRoundedRect(ctx, cardX, stageY, cardW, boardH, 18 * unit);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    qLines.forEach((ln, idx) => {
+      ctx.fillText(ln, cardX + 24 * unit, stageY + 22 * unit + idx * (titleFont * 1.28));
+    });
+
+    // Choice / Explanation Cards
+    let optY = stageY + boardH + 16 * unit;
+    const optFont = Math.round((isPortrait ? 23 : 22) * unit);
+    (sc.bullets || []).slice(0, 2).forEach((b, idx) => {
+      const reveal = easeOutBack(clamp01((localT - 0.12 - idx * 0.22) / 0.32));
+      if (reveal <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = clamp01(reveal);
+      ctx.translate((1 - reveal) * -22, 0);
+
+      ctx.font = `700 ${optFont}px ${FONT_BODY}`;
+      const bLines = wrapThaiText(ctx, b, cardW - 76 * unit, 2);
+      const oh = Math.max(66 * unit, bLines.length * (optFont * 1.35) + 26 * unit);
+
+      ctx.fillStyle = isAnswer ? "rgba(16, 185, 129, 0.16)" : "rgba(255, 255, 255, 0.08)";
+      ctx.strokeStyle = isAnswer ? "#2DD4BF" : "rgba(255, 225, 53, 0.45)";
+      ctx.lineWidth = 2.5 * unit;
+      drawRoundedRect(ctx, cardX, optY, cardW, oh, 14 * unit);
+      ctx.fill();
+      ctx.stroke();
+
+      // Letter / Check Pill
+      ctx.fillStyle = isAnswer ? "#10B981" : "#FFE135";
+      drawRoundedRect(ctx, cardX + 14 * unit, optY + oh / 2 - 18 * unit, 36 * unit, 36 * unit, 10 * unit);
+      ctx.fill();
+      ctx.fillStyle = "#0F172A";
+      ctx.font = `800 ${Math.round(20 * unit)}px ${FONT_DISPLAY}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isAnswer ? "✓" : String(idx + 1), cardX + 32 * unit, optY + oh / 2 + 1);
+
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = `700 ${optFont}px ${FONT_BODY}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      bLines.forEach((ln, li) => {
+        ctx.fillText(ln, cardX + 64 * unit, optY + 14 * unit + li * (optFont * 1.34));
+      });
+      ctx.restore();
+      optY += oh + 12 * unit;
+    });
+    ctx.restore();
+
+    // 4. Host Character + Prop on Right (16:9) or Below Choices (9:16)
+    const charX = isPortrait ? w * 0.34 : w * 0.79;
+    const charY = isPortrait ? h * 0.65 : h * 0.47;
+    const chibiImg = cache.get(getChibiSpriteUrl(sc));
+    if (chibiImg) {
+      const bounce = talking ? Math.abs(Math.sin(localT * 13)) * -16 * unit : 0;
+      const sz = (isPortrait ? 290 : 380) * unit;
+      ctx.save();
+      ctx.translate(charX, charY + bounce);
+      ctx.scale(enterSpring, enterSpring);
+      ctx.shadowColor = isAnswer ? "rgba(45, 212, 191, 0.45)" : "rgba(255, 225, 53, 0.4)";
+      ctx.shadowBlur = 24;
+      ctx.drawImage(chibiImg, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+    }
+
+    const propImg = sc.prop ? cache.get(`/assets/sprites/${sc.prop}.png`) : null;
+    if (propImg && isPortrait) {
+      const ps = 165 * unit;
+      ctx.save();
+      ctx.translate(w * 0.74, h * 0.64 + Math.sin(globalTime * 4) * 6 * unit);
+      ctx.drawImage(propImg, -ps / 2, -ps / 2, ps, ps);
+      ctx.restore();
+    }
+
+    // 5. Subtitles & Progress
+    if (project.subtitlesEnabled && sc.dialogue) {
+      const activeHost = sc.speaker === "host_b" ? project.hosts?.host_b || { name: "ไอ้จืด", color: "#2DD4BF" } : project.hosts?.host_a || { name: "ตัวเอก", color: "#FFE135" };
+      drawNotebookSubtitles(ctx, w, h, sc, activeHost, progress, isPortrait);
+    }
+    drawBottomProgress(ctx, w, h, project, globalTime, totalDuration, isAnswer ? "#2DD4BF" : "#FFE135");
+  }
+
+  // ==================== SPECIAL STAGE 2: SMARTPHONE CYBER CHAT (ACT 12 / SEXTORTION) ====================
+
+  function renderCyberChatStage(ctx, w, h, project, entry, localT, globalTime, totalDuration, cache) {
+    const isPortrait = h > w;
+    const sc = entry.scene;
+    const dur = entry.duration;
+    const progress = clamp01(localT / dur);
+    const enterSpring = easeOutBack(clamp01(localT / 0.42));
+    const unit = Math.min(w, h) / 720;
+    const talking = localT > 0.06 && localT < Math.max(0.5, (sc.audioDuration || dur * 0.88) + 0.05);
+
+    // 1. Sleek Cyber Dark Investigative Backdrop
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#090D16");
+    bg.addColorStop(0.55, "#111827");
+    bg.addColorStop(1, "#1C0F18");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle pulsing alert vignette
+    const pulse = 0.08 + 0.06 * Math.sin(globalTime * 6);
+    const rad = ctx.createRadialGradient(w * 0.7, h * 0.4, 20, w * 0.7, h * 0.4, w * 0.55);
+    rad.addColorStop(0, `rgba(239, 68, 68, ${pulse.toFixed(3)})`);
+    rad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, w, h);
+
+    drawEmotionParticles(ctx, w, h, sc, localT, globalTime);
+
+    // 2. Top Warning Tag
+    const padX = w * 0.05;
+    ctx.save();
+    ctx.fillStyle = "#EF4444";
+    drawRoundedRect(ctx, padX, h * 0.04, 250 * unit, 40 * unit, 999);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `800 ${Math.round(18 * unit)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`⚠ CYBER SAFETY • #${entry.index + 1}`, padX + 18 * unit, h * 0.04 + 20 * unit);
+    ctx.restore();
+
+    // 3. Smartphone Mockup Frame (Right on 16:9, Top-Center on 9:16)
+    const phoneW = isPortrait ? w * 0.86 : w * 0.43;
+    const phoneH = isPortrait ? h * 0.44 : h * 0.64;
+    const phoneX = isPortrait ? (w - phoneW) / 2 : w * 0.51;
+    const phoneY = isPortrait ? h * 0.11 : h * 0.10;
+
+    ctx.save();
+    ctx.translate(0, (1 - enterSpring) * 24);
+
+    // Outer Phone Bezel
+    ctx.fillStyle = "#0B0F19";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 4 * unit;
+    drawRoundedRect(ctx, phoneX, phoneY, phoneW, phoneH, 28 * unit);
+    ctx.fill();
+    ctx.stroke();
+
+    // Chat App Header inside phone
+    ctx.fillStyle = "#1E293B";
+    drawRoundedRect(ctx, phoneX + 10 * unit, phoneY + 10 * unit, phoneW - 20 * unit, 48 * unit, 16 * unit);
+    ctx.fill();
+
+    // Red online dot + header title
+    ctx.fillStyle = "#EF4444";
+    ctx.beginPath();
+    ctx.arc(phoneX + 32 * unit, phoneY + 34 * unit, 7 * unit, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = `700 ${Math.round(18 * unit)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const hdrClean = wrapThaiText(ctx, sc.title || "แชทเตือนภัยออนไลน์", phoneW - 76 * unit, 1)[0] || "แชทเตือนภัย";
+    ctx.fillText(hdrClean, phoneX + 48 * unit, phoneY + 35 * unit);
+
+    // Popping Chat Bubbles from bullets!
+    let msgY = phoneY + 74 * unit;
+    const msgFont = Math.round(19 * unit);
+    const msgs = [
+      ...(sc.bullets || []),
+      sc.keyStat ? `🛡 จำให้แม่น: ${sc.keyStat}` : "🛡 แคปหลักฐาน • บล็อก • แจ้งผู้ใหญ่ / 1441",
+    ].slice(0, 3);
+
+    msgs.forEach((msg, mIdx) => {
+      const mSpring = easeOutBack(clamp01((localT - 0.15 - mIdx * 0.45) / 0.32));
+      if (mSpring <= 0.01) return;
+      const isRight = mIdx === msgs.length - 1;
+      const maxBW = phoneW - 64 * unit;
+      ctx.font = `600 ${msgFont}px ${FONT_BODY}`;
+      const mLines = wrapThaiText(ctx, msg, maxBW - 28 * unit, 2);
+      const bh = Math.max(48 * unit, mLines.length * (msgFont * 1.35) + 22 * unit);
+      const bw = Math.min(maxBW, Math.max(180 * unit, Math.max(...mLines.map((l) => ctx.measureText(l).width)) + 34 * unit));
+      const bx = isRight ? phoneX + phoneW - bw - 18 * unit : phoneX + 18 * unit;
+
+      ctx.save();
+      ctx.globalAlpha = clamp01(mSpring);
+      ctx.translate(0, (1 - mSpring) * 14);
+      ctx.fillStyle = isRight ? "#0F766E" : mIdx === 0 ? "#7F1D1D" : "#1E293B";
+      ctx.strokeStyle = isRight ? "#2DD4BF" : mIdx === 0 ? "#EF4444" : "#475569";
+      ctx.lineWidth = 2 * unit;
+      drawRoundedRect(ctx, bx, msgY, bw, bh, 14 * unit);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#F8FAFC";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      mLines.forEach((ln, li) => {
+        ctx.fillText(ln, bx + 14 * unit, msgY + 11 * unit + li * (msgFont * 1.32));
+      });
+      ctx.restore();
+      msgY += bh + 12 * unit;
+    });
+
+    // Bottom Smartphone Action Bar (Block & Report 1441)
+    const barY = phoneY + phoneH - 54 * unit;
+    ctx.fillStyle = "#161E2E";
+    drawRoundedRect(ctx, phoneX + 12 * unit, barY, phoneW - 24 * unit, 40 * unit, 12 * unit);
+    ctx.fill();
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `600 ${Math.round(15 * unit)}px ${FONT_BODY}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("ห้ามโอนเงิน • แคปแชทเก็บหลักฐาน", phoneX + 26 * unit, barY + 20 * unit);
+
+    ctx.fillStyle = "#EF4444";
+    drawRoundedRect(ctx, phoneX + phoneW - 146 * unit, barY + 6 * unit, 126 * unit, 28 * unit, 8 * unit);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 ${Math.round(14 * unit)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("บล็อก + แจ้ง 1441", phoneX + phoneW - 83 * unit, barY + 20 * unit);
+
+    ctx.restore();
+
+    // 4. Reacting Character on Left (16:9) or Below Phone (9:16)
+    const charX = isPortrait ? w * 0.50 : w * 0.26;
+    const charY = isPortrait ? h * 0.67 : h * 0.48;
+    const chibiImg = cache.get(getChibiSpriteUrl(sc));
+    if (chibiImg) {
+      const bounce = talking ? Math.abs(Math.sin(localT * 14)) * -15 * unit : 0;
+      const sz = (isPortrait ? 310 : 410) * unit;
+      ctx.save();
+      ctx.translate(charX, charY + bounce);
+      ctx.scale(enterSpring, enterSpring);
+      ctx.drawImage(chibiImg, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+    }
+
+    if (project.subtitlesEnabled && sc.dialogue) {
+      const activeHost = sc.speaker === "host_b" ? project.hosts?.host_b || { name: "ไอ้จืด", color: "#2DD4BF" } : project.hosts?.host_a || { name: "ตัวเอก", color: "#FFE135" };
+      drawNotebookSubtitles(ctx, w, h, sc, activeHost, progress, isPortrait);
+    }
+    drawBottomProgress(ctx, w, h, project, globalTime, totalDuration, "#EF4444");
+  }
+
+  // ==================== SPECIAL OVERLAY: ACT TITLE BUMPER ====================
+
+  function drawActTitleBumper(ctx, w, h, sc, localT) {
+    // Plays punchy 1.15s chapter title card at start of every new Act!
+    const bumperDur = 1.15;
+    if (localT > bumperDur) return;
+
+    const unit = Math.min(w, h) / 720;
+    const isPortrait = h > w;
+
+    // Enter (0..0.22), Hold (0.22..0.82), Wipe Out (0.82..1.15)
+    let alpha = 1.0;
+    let slideX = 0;
+    if (localT < 0.22) {
+      const t = easeOutCubic(localT / 0.22);
+      alpha = t;
+      slideX = (1 - t) * -60 * unit;
+    } else if (localT > 0.82) {
+      const t = easeInOutQuad((localT - 0.82) / (bumperDur - 0.82));
+      alpha = 1 - t;
+      slideX = t * w * 0.28;
+    }
+
+    ctx.save();
+    ctx.globalAlpha = clamp01(alpha);
+
+    // Rich dark studio cover
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#090D16");
+    bg.addColorStop(1, "#161E2E");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Kinetic yellow diagonal slash bar
+    ctx.save();
+    ctx.translate(w / 2 + slideX, h / 2);
+    ctx.rotate(-0.08);
+    ctx.fillStyle = "rgba(255, 225, 53, 0.10)";
+    ctx.fillRect(-w, -110 * unit, w * 2, 220 * unit);
+    ctx.restore();
+
+    // Big Act Badge + Chapter Title
+    ctx.save();
+    ctx.translate(w / 2 + slideX, h / 2);
+    const popS = easeOutBack(clamp01(localT / 0.30));
+    ctx.scale(popS, popS);
+
+    // Top yellow pill: ACT XX
+    const actNum = sc.act || 1;
+    const pillText = `ACT ${String(actNum).padStart(2, "0")}`;
+    ctx.font = `800 ${Math.round(24 * unit)}px ${FONT_MONO}`;
+    const pw = ctx.measureText(pillText).width + 44 * unit;
+    ctx.fillStyle = "#FFE135";
+    drawRoundedRect(ctx, -pw / 2, -108 * unit, pw, 44 * unit, 999);
+    ctx.fill();
+    ctx.fillStyle = "#0B0F17";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(pillText, 0, -86 * unit);
+
+    // Chapter Main Headline
+    const chapClean = String(sc.chapter || `องก์ ${actNum}`).replace(/^องก์\s*\d+\s*:\s*/, "");
+    const hFont = Math.round((isPortrait ? 44 : 58) * unit);
+    ctx.font = `800 ${hFont}px ${FONT_DISPLAY}`;
+    ctx.fillStyle = "#FFFFFF";
+    const lines = wrapThaiText(ctx, chapClean, w * 0.82, 2);
+    lines.forEach((ln, idx) => {
+      ctx.fillText(ln, 0, -14 * unit + idx * (hFont * 1.24));
+    });
+
+    // Animated underline bar
+    const lineW = 180 * unit * easeOutCubic(clamp01((localT - 0.12) / 0.3));
+    ctx.fillStyle = "#2DD4BF";
+    drawRoundedRect(ctx, -lineW / 2, lines.length * hFont * 0.72 + 24 * unit, lineW, 6 * unit, 3);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // ==================== SHARED INFOGRAPHIC / SUBTITLE / HOST PILLS ====================
 
   function drawVisualCardContent(ctx, x, y, w, h, sc, accent, progress, globalTime, cache) {
     const customImg = sc.customImageUrl ? cache.get(sc.customImageUrl) : null;
@@ -194,13 +908,11 @@
     ctx.clip();
 
     if (customImg) {
-      const kbZoom = 1.02 + progress * 0.07;
-      drawCoverImage(ctx, customImg, x, y, w, h, kbZoom);
+      drawCoverImage(ctx, customImg, x, y, w, h, 1.02 + progress * 0.07);
       ctx.restore();
       return;
     }
 
-    // Mode A: Animated Editorial Metric / Radial Gauge Card (when layout === "stat" and no custom image)
     if (sc.layout === "stat") {
       const bg = ctx.createLinearGradient(x, y, x + w, y + h);
       bg.addColorStop(0, "#111A2B");
@@ -212,28 +924,21 @@
       const cy = y + h * 0.44;
       const radius = Math.min(w, h) * 0.28;
       const anim = easeOutCubic(clamp01(progress * 2.2));
-
-      // Extract numeric percentage if present, else use pleasing 78% arc
       const pctMatch = String(sc.keyStat || "").match(/(\d+)/);
-      const targetRatio = pctMatch && String(sc.keyStat).includes("%")
-        ? clamp01(Number(pctMatch[1]) / 100)
-        : 0.78;
+      const targetRatio = pctMatch && String(sc.keyStat).includes("%") ? clamp01(Number(pctMatch[1]) / 100) : 0.78;
 
-      // Track ring
       ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
       ctx.lineWidth = Math.max(10, radius * 0.17);
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Animated metric arc
       ctx.strokeStyle = accent;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * targetRatio * anim);
       ctx.stroke();
 
-      // Small sprite badge at top-right if available
       if (propImg) {
         const sSz = Math.min(w, h) * 0.22;
         ctx.save();
@@ -242,7 +947,6 @@
         ctx.restore();
       }
 
-      // Metric Text centered inside ring (auto-scaled to always stay cleanly inside ring)
       const statStr = (sc.keyStat || sc.popText || "KEY DATA").slice(0, 16);
       let statFont = Math.round(Math.min(w, h) * 0.095);
       ctx.font = `800 ${statFont}px ${FONT_DISPLAY}`;
@@ -256,16 +960,13 @@
       ctx.textBaseline = "middle";
       ctx.fillText(statStr, cx, cy);
 
-      // Caption below ring
       ctx.fillStyle = "#94A3B8";
       ctx.font = `600 ${Math.round(Math.min(w, h) * 0.052)}px ${FONT_BODY}`;
       ctx.fillText((sc.title || "").slice(0, 32), cx, y + h * 0.84);
-
       ctx.restore();
       return;
     }
 
-    // Mode B: Editorial Pull-Quote / Insight Diagram Card (when layout === "quote")
     if (sc.layout === "quote") {
       const bg = ctx.createLinearGradient(x, y, x + w, y + h);
       bg.addColorStop(0, "#192231");
@@ -273,7 +974,6 @@
       ctx.fillStyle = bg;
       ctx.fillRect(x, y, w, h);
 
-      // Large decorative quote mark
       ctx.fillStyle = accent;
       ctx.globalAlpha = 0.28;
       ctx.font = `800 ${Math.round(Math.min(w, h) * 0.34)}px ${FONT_DISPLAY}`;
@@ -282,26 +982,20 @@
       ctx.fillText("“", x + 20, y + 4);
       ctx.globalAlpha = 1;
 
-      // Quote content
       const qFont = Math.round(Math.min(w, h) * 0.068);
       ctx.font = `700 ${qFont}px ${FONT_DISPLAY}`;
       ctx.fillStyle = "#F8FAFC";
       const qLines = wrapThaiText(ctx, sc.bullets?.[0] || sc.title || sc.dialogue, w - 56, 3);
-      qLines.forEach((ln, idx) => {
-        ctx.fillText(ln, x + 28, y + h * 0.34 + idx * (qFont * 1.38));
-      });
+      qLines.forEach((ln, idx) => ctx.fillText(ln, x + 28, y + h * 0.34 + idx * (qFont * 1.38)));
 
-      // Small sprite corner accent
       if (propImg) {
         const sSz = Math.min(w, h) * 0.26;
         ctx.drawImage(propImg, x + w - sSz - 16, y + h - sSz - 14, sSz, sSz);
       }
-
       ctx.restore();
       return;
     }
 
-    // Mode C: Warm Editorial Sketchbook Illustration Showcase (hero / split)
     const paperGrad = ctx.createLinearGradient(x, y, x + w, y + h);
     paperGrad.addColorStop(0, "#FAF6EE");
     paperGrad.addColorStop(1, "#EFE8D8");
@@ -318,7 +1012,6 @@
       ctx.drawImage(propImg, -sz / 2, -sz / 2, sz, sz);
       ctx.restore();
     }
-
     ctx.restore();
   }
 
@@ -388,13 +1081,12 @@
     const boxY = h - boxH - (isPortrait ? 34 : 22);
 
     ctx.fillStyle = "rgba(10, 14, 24, 0.90)";
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
     ctx.lineWidth = 1.5;
     drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 16);
     ctx.fill();
     ctx.stroke();
 
-    // Speaker badge
     const badgeText = sc.speakerName || activeHost.name || "Host";
     const badgeFont = Math.round(isPortrait ? w * 0.025 : h * 0.020);
     ctx.font = `700 ${badgeFont}px ${FONT_DISPLAY}`;
@@ -407,7 +1099,6 @@
     ctx.textBaseline = "middle";
     ctx.fillText(badgeText, boxX + 18 + bw / 2, boxY);
 
-    // Progressive Thai word-boundary highlight
     ctx.font = `700 ${fontSize}px ${FONT_BODY}`;
     ctx.textBaseline = "middle";
     const lineTokens = lines.map((ln) => segmentText(ln));
@@ -452,7 +1143,6 @@
     const activeHost = isHostA ? hostA : hostB;
     const accent = activeHost.color || (isHostA ? "#F59E0B" : "#14B8A6");
 
-    // 1. Background
     const bgGrad = ctx.createLinearGradient(0, 0, w, h);
     bgGrad.addColorStop(0, "#0C111B");
     bgGrad.addColorStop(0.55, "#111827");
@@ -470,9 +1160,9 @@
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
 
-    const refSize = isPortrait ? w : h;
+    drawEmotionParticles(ctx, w, h, sc, localT, globalTime);
 
-    // 2. Top Header
+    const refSize = isPortrait ? w : h;
     const padX = isPortrait ? w * 0.055 : w * 0.052;
     const topY = isPortrait ? h * 0.042 : h * 0.055;
     const pillH = Math.round(refSize * 0.054);
@@ -502,20 +1192,12 @@
     ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
     ctx.font = `600 ${Math.round(refSize * 0.024)}px ${FONT_MONO}`;
     ctx.fillText(`${entry.index + 1} / ${(project.scenes || []).length}`, w - padX, topY + pillH / 2 + 1);
-
-    if (!isPortrait) {
-      ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
-      ctx.font = `600 ${Math.round(refSize * 0.022)}px ${FONT_BODY}`;
-      ctx.fillText((project.title || "Video Overview").slice(0, 42), w - padX - 72, topY + pillH / 2 + 1);
-    }
     ctx.restore();
 
     if (isPortrait) {
-      // ==================== 9:16 VERTICAL EDITORIAL LAYOUT ====================
       const contentW = w - padX * 2;
       let cursorY = h * 0.11;
 
-      // Title Block
       ctx.save();
       ctx.globalAlpha = enterEase;
       ctx.translate(0, (1 - enterEase) * 18);
@@ -534,8 +1216,7 @@
       ctx.fillStyle = "#F8FAFC";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      const titleLines = wrapThaiText(ctx, sc.title || project.title, contentW, 2);
-      titleLines.forEach((ln) => {
+      wrapThaiText(ctx, sc.title || project.title, contentW, 2).forEach((ln) => {
         ctx.fillText(ln, padX, cursorY);
         cursorY += titleSize * 1.24;
       });
@@ -545,7 +1226,6 @@
       ctx.fill();
       cursorY += 22;
 
-      // Visual Showcase Card (Centerpiece!)
       const cardH = h * 0.285;
       ctx.fillStyle = "#161E2E";
       ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
@@ -556,7 +1236,6 @@
 
       drawVisualCardContent(ctx, padX + 10, cursorY + 10, contentW - 20, cardH - 20, sc, accent, progress, globalTime, cache);
 
-      // Floating Key Stat Pill (if not already stat layout)
       if (sc.keyStat && sc.layout !== "stat") {
         ctx.save();
         ctx.font = `800 ${Math.round(w * 0.036)}px ${FONT_DISPLAY}`;
@@ -578,56 +1257,47 @@
       }
       cursorY += cardH + 18;
 
-      // Bullets
-      const bullets = sc.bullets || [];
       const bFont = Math.round(w * 0.036);
-      bullets.slice(0, 2).forEach((bullet, bIdx) => {
-        const revealAt = 0.08 + bIdx * 0.24;
-        const bEase = easeOutCubic(clamp01((progress - revealAt) / 0.16));
+      (sc.bullets || []).slice(0, 2).forEach((bullet, bIdx) => {
+        const bEase = easeOutCubic(clamp01((progress - (0.08 + bIdx * 0.24)) / 0.16));
         if (bEase <= 0.01) return;
-
         ctx.save();
         ctx.globalAlpha = enterEase * bEase;
         ctx.translate((1 - bEase) * -16, 0);
         ctx.font = `600 ${bFont}px ${FONT_BODY}`;
         const bLines = wrapThaiText(ctx, bullet, contentW - 46, 2);
         const bh = Math.max(h * 0.062, bLines.length * (bFont * 1.38) + 22);
-
         ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
         ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
         ctx.lineWidth = 1.5;
         drawRoundedRect(ctx, padX, cursorY, contentW, bh, 14);
         ctx.fill();
         ctx.stroke();
-
         ctx.fillStyle = accent;
         drawRoundedRect(ctx, padX + 12, cursorY + 12, 5, bh - 24, 3);
         ctx.fill();
-
         ctx.fillStyle = "#E2E8F0";
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        bLines.forEach((ln, li) => {
-          ctx.fillText(ln, padX + 28, cursorY + 12 + li * (bFont * 1.36));
-        });
+        bLines.forEach((ln, li) => ctx.fillText(ln, padX + 28, cursorY + 12 + li * (bFont * 1.36)));
         ctx.restore();
         cursorY += bh + 12;
       });
       ctx.restore();
 
-      // 2-Host Podcast Strip above subtitles
       const hostH = h * 0.058;
       const hostY = project.subtitlesEnabled ? h * 0.765 : h * 0.87;
       drawHostPills(ctx, padX, hostY, contentW, hostH, hostA, hostB, isHostA, talking, globalTime, w * 1.15);
     } else {
-      // ==================== 16:9 LANDSCAPE EDITORIAL LAYOUT ====================
+      // Alternate left/right mirror on every 4th scene to break visual fatigue!
+      const mirror = entry.index % 4 === 2;
       const stageTop = h * 0.15;
       const stageH = project.subtitlesEnabled ? h * 0.57 : h * 0.67;
-      const leftW = w * 0.53;
-      const rightX = padX + leftW + w * 0.035;
-      const rightW = w - rightX - padX;
+      const textW = w * 0.53;
+      const visualW = w - padX * 2 - textW - w * 0.035;
+      const textX = mirror ? padX + visualW + w * 0.035 : padX;
+      const visualX = mirror ? padX : padX + textW + w * 0.035;
 
-      // Left Column
       ctx.save();
       ctx.globalAlpha = enterEase;
       ctx.translate(0, (1 - enterEase) * 20);
@@ -638,7 +1308,7 @@
         ctx.fillStyle = accent;
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        ctx.fillText(sc.popText.toUpperCase(), padX, cursorY);
+        ctx.fillText(sc.popText.toUpperCase(), textX, cursorY);
         cursorY += h * 0.042;
       }
 
@@ -647,79 +1317,64 @@
       ctx.fillStyle = "#F8FAFC";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      const titleLines = wrapThaiText(ctx, sc.title || project.title, leftW, 3);
-      titleLines.forEach((ln) => {
-        ctx.fillText(ln, padX, cursorY);
+      wrapThaiText(ctx, sc.title || project.title, textW, 3).forEach((ln) => {
+        ctx.fillText(ln, textX, cursorY);
         cursorY += titleSize * 1.24;
       });
 
       ctx.fillStyle = accent;
-      drawRoundedRect(ctx, padX, cursorY + 4, 86 * enterEase, 4, 2);
+      drawRoundedRect(ctx, textX, cursorY + 4, 86 * enterEase, 4, 2);
       ctx.fill();
       cursorY += 26;
 
-      const bullets = sc.bullets || [];
       const bulletFont = Math.round(h * 0.030);
-      bullets.forEach((bullet, bIdx) => {
-        const revealAt = 0.08 + bIdx * 0.24;
-        const bEase = easeOutCubic(clamp01((progress - revealAt) / 0.16));
+      (sc.bullets || []).forEach((bullet, bIdx) => {
+        const bEase = easeOutCubic(clamp01((progress - (0.08 + bIdx * 0.24)) / 0.16));
         if (bEase <= 0.01) return;
-
         ctx.save();
         ctx.globalAlpha = enterEase * bEase;
         ctx.translate((1 - bEase) * -18, 0);
-
         ctx.font = `600 ${bulletFont}px ${FONT_BODY}`;
-        const bLines = wrapThaiText(ctx, bullet, leftW - 56, 2);
+        const bLines = wrapThaiText(ctx, bullet, textW - 56, 2);
         const cardH = Math.max(h * 0.086, bLines.length * (bulletFont * 1.38) + 28);
-
         ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
         ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
         ctx.lineWidth = 1.5;
-        drawRoundedRect(ctx, padX, cursorY, leftW, cardH, 14);
+        drawRoundedRect(ctx, textX, cursorY, textW, cardH, 14);
         ctx.fill();
         ctx.stroke();
-
         ctx.fillStyle = accent;
-        drawRoundedRect(ctx, padX + 12, cursorY + 14, 5, cardH - 28, 3);
+        drawRoundedRect(ctx, textX + 12, cursorY + 14, 5, cardH - 28, 3);
         ctx.fill();
-
         ctx.fillStyle = "#E2E8F0";
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        bLines.forEach((ln, li) => {
-          ctx.fillText(ln, padX + 30, cursorY + 15 + li * (bulletFont * 1.36));
-        });
+        bLines.forEach((ln, li) => ctx.fillText(ln, textX + 30, cursorY + 15 + li * (bulletFont * 1.36)));
         ctx.restore();
         cursorY += cardH + 14;
       });
       ctx.restore();
 
-      // Right Column Visual Card + 2-Host Strip
       ctx.save();
       const cardEase = easeOutCubic(clamp01((localT - 0.05) / 0.45));
       ctx.globalAlpha = cardEase;
       ctx.translate(0, (1 - cardEase) * 16);
-
-      const visualCardY = stageTop;
       const visualCardH = stageH * 0.80;
-
       ctx.fillStyle = "#161E2E";
       ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
       ctx.lineWidth = 2;
-      drawRoundedRect(ctx, rightX, visualCardY, rightW, visualCardH, 22);
+      drawRoundedRect(ctx, visualX, stageTop, visualW, visualCardH, 22);
       ctx.fill();
       ctx.stroke();
-
-      drawVisualCardContent(ctx, rightX + 10, visualCardY + 10, rightW - 20, visualCardH - 20, sc, accent, progress, globalTime, cache);
+      drawVisualCardContent(ctx, visualX + 10, stageTop + 10, visualW - 20, visualCardH - 20, sc, accent, progress, globalTime, cache);
 
       if (sc.keyStat && sc.layout !== "stat") {
         ctx.save();
         ctx.font = `800 ${Math.round(h * 0.032)}px ${FONT_DISPLAY}`;
         const statW = Math.max(150, ctx.measureText(sc.keyStat).width + 44);
         const statH = h * 0.076;
-        const sx = rightX + 20;
-        const sy = visualCardY + visualCardH - statH - 18;
+        const sx = visualX + 20;
+        const sy = stageTop + visualCardH - statH - 18;
         ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
         ctx.shadowBlur = 18;
         ctx.shadowOffsetY = 6;
@@ -737,74 +1392,34 @@
         ctx.restore();
       }
 
-      drawHostPills(ctx, rightX, visualCardY + visualCardH + 14, rightW, h * 0.086, hostA, hostB, isHostA, talking, globalTime, h);
+      drawHostPills(ctx, visualX, stageTop + visualCardH + 14, visualW, h * 0.086, hostA, hostB, isHostA, talking, globalTime, h);
       ctx.restore();
     }
 
+    drawRubberStamp(ctx, w, h, detectRubberStamp(sc), localT, isPortrait);
     if (project.subtitlesEnabled && sc.dialogue) {
       drawNotebookSubtitles(ctx, w, h, sc, activeHost, progress, isPortrait);
     }
-
     drawBottomProgress(ctx, w, h, project, globalTime, totalDuration, accent);
   }
 
-  // ==================== THEME 2: LEMON-CUT STORYTIME ====================
-
-  function getChibiSpriteUrl(sc) {
-    if (sc.speaker === "host_b") {
-      return sc.fx === "cricket" || sc.mood === "deadpan"
-        ? "/assets/sprites/jued_tea.png"
-        : "/assets/sprites/jued_point.png";
-    }
-    if (sc.mood === "shock" || sc.mood === "panic" || sc.mood === "sketch_bw") return "/assets/sprites/protag_shock.png";
-    if (sc.mood === "serious") return "/assets/sprites/protag_serious.png";
-    if (sc.mood === "dry" || sc.mood === "tired") return "/assets/sprites/protag_dry.png";
-    return "/assets/sprites/protag_cheeky.png";
-  }
-
-  function drawSpeedLines(ctx, w, h, t, color) {
-    ctx.save();
-    ctx.translate(w / 2, h / 2);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(3, Math.min(w, h) * 0.004);
-    const maxR = Math.hypot(w, h) * 0.6;
-    const minR = Math.min(w, h) * 0.30;
-    for (let i = 0; i < 28; i++) {
-      const ang = (i / 28) * Math.PI * 2 + Math.sin(t * 14 + i) * 0.03;
-      const r1 = minR + ((i * 37 + Math.floor(t * 120)) % 90);
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
-      ctx.lineTo(Math.cos(ang) * maxR, Math.sin(ang) * maxR);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
+  // ==================== THEME 2: UPGRADED LEMON-CUT STORYTIME (2-CHARACTER BANTER + MEME CUT-IN) ====================
 
   function renderStorytimeScene(ctx, w, h, project, entry, localT, globalTime, totalDuration, cache) {
     const isPortrait = h > w;
     const sc = entry.scene;
     const dur = entry.duration;
+    const progress = clamp01(localT / dur);
     const talking = localT > 0.05 && localT < Math.max(0.5, (sc.audioDuration || dur * 0.88) + 0.05);
     const unit = Math.min(w, h) / 720;
 
-    // 1. Background
-    const flashSwap = sc.cam === "zoom_slam" && sc.bg === "#ef4444" && Math.floor(localT * 10) % 2 === 1;
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, flashSwap ? sc.bg2 || "#0f172a" : sc.bg || "#ffe135");
-    grad.addColorStop(1, flashSwap ? sc.bg || "#ef4444" : sc.bg2 || "#facc15");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+    // 1. Animated Comic Backdrop + Emotion Particles
+    drawAnimatedComicBackdrop(ctx, w, h, sc, localT, globalTime);
 
-    // Halftone dots
-    ctx.fillStyle = "rgba(15, 23, 42, 0.06)";
-    const step = 44 * unit;
-    for (let gx = 20 * unit; gx < w; gx += step) {
-      for (let gy = 20 * unit; gy < h; gy += step) {
-        ctx.beginPath();
-        ctx.arc(gx, gy, 3 * unit, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+    const isSidekick = sc.speaker === "host_b";
+    const isMemeCutIn = isSidekick && (sc.fx === "cricket" || sc.fx === "rimshot" || sc.mood === "deadpan");
+    // Alternate layout mirror on certain non-meme beats so 245 scenes never feel repetitive!
+    const mirror = !isPortrait && !isMemeCutIn && entry.index % 3 === 1;
 
     // 2. Deterministic Camera Transform
     ctx.save();
@@ -812,6 +1427,7 @@
     let ox = 0;
     let oy = 0;
     if (sc.cam === "zoom_slam") camScale = 1.0 + Math.min(0.14, easeOutCubic(localT / 0.25) * 0.14);
+    if (isMemeCutIn) camScale = 1.0 + easeOutCubic(localT / 0.6) * 0.06;
     if (sc.cam === "shake" || sc.mood === "sketch_bw") {
       ox = Math.sin(localT * 52) * 7 * unit;
       oy = Math.cos(localT * 47) * 6 * unit;
@@ -824,42 +1440,62 @@
       drawSpeedLines(ctx, w, h, localT, sc.bg === "#ef4444" ? "rgba(255,225,53,0.45)" : "rgba(15,23,42,0.14)");
     }
 
+    drawEmotionParticles(ctx, w, h, sc, localT, globalTime);
+
+    // Spring overshoot entrance!
+    const springIn = easeOutBack(clamp01(localT / 0.34));
+    const cardSpring = easeOutBack(clamp01((localT - 0.08) / 0.36));
+
+    // 3. TWO-CHARACTER BANTER FRAMING!
+    // Background reacting co-host peeks gently from the opposite side in 16:9 Storytime scenes!
+    if (!isPortrait) {
+      const otherSp = isSidekick ? "host_a" : "host_b";
+      const otherImg = cache.get(getChibiSpriteUrl({ ...sc, mood: isSidekick ? "dry" : "deadpan", fx: "cricket" }, otherSp));
+      if (otherImg) {
+        const otherX = mirror ? w * 0.10 : w * 0.91;
+        const otherY = h * 0.56 + Math.sin(globalTime * 2.2) * 4 * unit;
+        const otherSz = 225 * unit;
+        ctx.save();
+        ctx.globalAlpha = isMemeCutIn ? 0.32 : 0.55;
+        ctx.translate(otherX, otherY);
+        if (!mirror) ctx.scale(-1, 1);
+        ctx.drawImage(otherImg, -otherSz / 2, -otherSz / 2, otherSz, otherSz);
+        ctx.restore();
+      }
+    }
+
+    // Active Speaking Chibi (with juicy squash-and-stretch + spring entrance)
     const chibiImg = cache.get(getChibiSpriteUrl(sc));
-    const isSidekick = sc.speaker === "host_b";
+    const cx = isPortrait ? w * 0.36 : mirror ? w * 0.71 : w * 0.29;
+    const cy = isPortrait ? h * 0.34 : h * 0.48;
+    const chibiSize = (isPortrait ? 390 : isMemeCutIn ? 465 : 435) * unit;
+
     const talkBounce = talking ? Math.abs(Math.sin(localT * (isSidekick ? 9 : 15))) : 0;
     const idleBob = Math.sin(localT * 3.5) * 5 * unit;
     const jumpY =
       (sc.cam === "bounce" ? Math.abs(Math.sin(localT * 10)) * -20 * unit : 0) -
       talkBounce * (isSidekick ? 8 : 18) * unit;
-    const scaleX = 1 + (talking ? Math.sin(localT * 15) * (isSidekick ? 0.015 : 0.045) : 0);
-    const scaleY = 1 - (talking ? Math.sin(localT * 15) * (isSidekick ? 0.015 : 0.045) : 0);
+    const scaleX = (1 + (talking ? Math.sin(localT * 15) * (isSidekick ? 0.015 : 0.045) : 0)) * springIn;
+    const scaleY = (1 - (talking ? Math.sin(localT * 15) * (isSidekick ? 0.015 : 0.045) : 0)) * springIn;
     const tilt = isSidekick
       ? Math.sin(localT * 2.5) * 0.015
       : talking
       ? Math.sin(localT * 12) * 0.045
       : Math.sin(localT * 3) * 0.018;
 
-    const customImg = sc.customImageUrl ? cache.get(sc.customImageUrl) : null;
-    const propImg = customImg || (sc.prop ? cache.get(`/assets/sprites/${sc.prop}.png`) : null);
-
-    // Character + Card positions adapt cleanly to 9:16 vs 16:9
-    const cx = isPortrait ? w * 0.36 : w * 0.30;
-    const cy = isPortrait ? h * 0.34 : h * 0.48;
-    const chibiSize = (isPortrait ? 390 : 430) * unit;
-
     // Ground shadow
     ctx.save();
     ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
     ctx.beginPath();
-    ctx.ellipse(cx, cy + chibiSize * 0.44, (118 - talkBounce * 10) * unit, 20 * unit, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + chibiSize * 0.44, (118 - talkBounce * 10) * unit * springIn, 20 * unit, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
     if (chibiImg) {
       ctx.save();
-      ctx.translate(cx, cy + idleBob + jumpY);
+      ctx.translate(cx, cy + idleBob + jumpY + (1 - springIn) * 35 * unit);
       ctx.rotate(tilt);
-      ctx.scale(scaleX, scaleY);
+      ctx.scale(mirror ? -scaleX : scaleX, scaleY);
       if (sc.mood === "sketch_bw") ctx.filter = "grayscale(100%) contrast(185%)";
       else if (sc.mood === "sparkle") {
         ctx.shadowColor = "rgba(255, 225, 53, 0.75)";
@@ -869,14 +1505,19 @@
       ctx.restore();
     }
 
-    // Floating Prop
-    const propX = isPortrait ? w * 0.76 : w * 0.72;
-    const propY = isPortrait ? h * 0.33 : h * 0.31;
+    // 4. Floating Prop + Sketchbook Info Card (opposite side of active speaker!)
+    const panelCenterX = isPortrait ? w * 0.5 : mirror ? w * 0.29 : w * 0.69;
+    const customImg = sc.customImageUrl ? cache.get(sc.customImageUrl) : null;
+    const propImg = customImg || (sc.prop ? cache.get(`/assets/sprites/${sc.prop}.png`) : null);
+    const propX = isPortrait ? w * 0.76 : panelCenterX;
+    const propY = isPortrait ? h * 0.33 : h * 0.30;
+
     if (propImg) {
       ctx.save();
       ctx.translate(propX, propY + Math.sin(localT * 5.2) * 7 * unit);
+      ctx.scale(cardSpring, cardSpring);
       ctx.rotate(Math.sin(localT * 3.6) * 0.04);
-      const sz = (isPortrait ? 205 : 230) * unit;
+      const sz = (isPortrait ? 205 : 225) * unit;
       if (customImg) {
         drawRoundedRect(ctx, -sz * 0.65, -sz * 0.45, sz * 1.3, sz * 0.9, 16 * unit);
         ctx.save();
@@ -892,13 +1533,17 @@
       ctx.restore();
     }
 
-    // Notebook Info Card
-    const cardW = isPortrait ? w * 0.88 : 480 * unit;
-    const cardH = (isPortrait ? 180 : 156) * unit;
-    const cardX = isPortrait ? (w - cardW) / 2 : w * 0.72 - cardW / 2;
-    const cardY = isPortrait ? h * 0.56 : h * 0.485;
+    // Hand-drawn Crayon Notebook Info Card with spring entrance + bullet reveal
+    const cardW = isPortrait ? w * 0.88 : 476 * unit;
+    const cardH = (isPortrait ? 182 : 162) * unit;
+    const cardX = isPortrait ? (w - cardW) / 2 : panelCenterX - cardW / 2;
+    const cardY = isPortrait ? h * 0.56 : h * 0.48;
 
     ctx.save();
+    ctx.translate(cardX + cardW / 2, cardY + cardH / 2);
+    ctx.scale(cardSpring, cardSpring);
+    ctx.translate(-(cardX + cardW / 2), -(cardY + cardH / 2));
+
     ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
     drawRoundedRect(ctx, cardX + 7 * unit, cardY + 7 * unit, cardW, cardH, 18 * unit);
     ctx.fill();
@@ -910,7 +1555,7 @@
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#ffe135";
+    ctx.fillStyle = isSidekick ? "#2DD4BF" : "#FFE135";
     drawRoundedRect(ctx, cardX + 12 * unit, cardY + 10 * unit, cardW - 24 * unit, 38 * unit, 10 * unit);
     ctx.fill();
     ctx.lineWidth = 2.5 * unit;
@@ -925,35 +1570,49 @@
     ctx.fillStyle = "#1e293b";
     ctx.font = `700 ${Math.round(20 * unit)}px ${FONT_BODY}`;
     (sc.bullets || []).slice(0, 2).forEach((b, i) => {
+      const bAlpha = easeOutCubic(clamp01((progress - (0.05 + i * 0.18)) / 0.14));
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.22, bAlpha);
       const wrapped = wrapThaiText(ctx, `• ${b}`, cardW - 40 * unit, 1)[0] || "";
       ctx.fillText(wrapped, cardX + 22 * unit, cardY + (80 + i * 40) * unit);
+      ctx.restore();
     });
     ctx.restore();
 
-    ctx.restore(); // End camera
+    ctx.restore(); // End camera transform
 
-    // Top-left Chapter Pill
+    // 5. Dramatic Deadpan Meme Letterbox Bars when Jued delivers a punchline!
+    if (isMemeCutIn) {
+      const barH = 18 * unit * easeOutCubic(clamp01(localT / 0.25));
+      ctx.fillStyle = "rgba(9, 13, 22, 0.85)";
+      ctx.fillRect(0, 0, w, barH);
+    }
+
+    // 6. Rubber Stamp Seal (MYTH / FACT / RED FLAG / GREEN FLAG)
+    drawRubberStamp(ctx, w, h, detectRubberStamp(sc), localT, isPortrait);
+
+    // 7. Top-Left Chapter Pill
     ctx.save();
     ctx.font = `800 ${Math.round(20 * unit)}px ${FONT_DISPLAY}`;
     const pillLabel = `${sc.chapter || `องก์ ${sc.act || 1}`} • #${entry.index + 1}/${project.scenes.length}`;
     const pillW = Math.min(w * 0.65, ctx.measureText(pillLabel).width + 38 * unit);
     ctx.fillStyle = "#0f172a";
-    ctx.strokeStyle = "#ffe135";
+    ctx.strokeStyle = isSidekick ? "#2dd4bf" : "#ffe135";
     ctx.lineWidth = 3 * unit;
-    drawRoundedRect(ctx, 26 * unit, 26 * unit, pillW, 44 * unit, 12 * unit);
+    drawRoundedRect(ctx, 26 * unit, 24 * unit, pillW, 44 * unit, 12 * unit);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#ffe135";
+    ctx.fillStyle = isSidekick ? "#2dd4bf" : "#ffe135";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(pillLabel, 44 * unit, 48 * unit);
+    ctx.fillText(pillLabel, 44 * unit, 46 * unit);
     ctx.restore();
 
-    // Kinetic Pop-up Comic Badge
+    // 8. Kinetic Pop-up Comic Badge
     if (sc.popText) {
-      const popScale = Math.min(1, 0.4 + localT * 4.5);
+      const popScale = easeOutBack(clamp01(localT / 0.28));
       ctx.save();
-      ctx.translate(isPortrait ? w * 0.5 : w - 210 * unit, isPortrait ? h * 0.115 : 68 * unit);
+      ctx.translate(isPortrait ? w * 0.5 : w - 205 * unit, isPortrait ? h * 0.115 : 64 * unit);
       ctx.scale(popScale, popScale);
       ctx.rotate(-0.04);
       ctx.fillStyle = sc.mood === "sketch_bw" ? "#ef4444" : "#ffe135";
@@ -970,33 +1629,13 @@
       ctx.restore();
     }
 
-    // Subtitle Bar
+    // 9. Subtitle Bar with Progressive Thai Word Highlight!
     if (project.subtitlesEnabled && sc.dialogue) {
-      ctx.save();
-      const sFont = Math.round((isPortrait ? 27 : 26) * unit);
-      ctx.font = `700 ${sFont}px ${FONT_BODY}`;
-      const marginX = isPortrait ? 32 * unit : 44 * unit;
-      const lines = wrapThaiText(ctx, sc.dialogue, w - marginX * 2 - 40 * unit, isPortrait ? 3 : 2);
-      const boxH = Math.max(84 * unit, lines.length * (sFont * 1.4) + 32 * unit);
-      const boxY = h - boxH - (isPortrait ? 34 * unit : 22 * unit);
-
-      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
-      ctx.strokeStyle = isSidekick ? "#2dd4bf" : "#ffe135";
-      ctx.lineWidth = 4 * unit;
-      drawRoundedRect(ctx, marginX, boxY, w - marginX * 2, boxH, 18 * unit);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      lines.forEach((ln, idx) => {
-        ctx.fillText(ln, w / 2, boxY + (boxH / (lines.length + 1)) * (idx + 1));
-      });
-      ctx.restore();
+      const activeHost = isSidekick ? project.hosts?.host_b || { name: "ไอ้จืด", color: "#2DD4BF" } : project.hosts?.host_a || { name: "ตัวเอก", color: "#FFE135" };
+      drawNotebookSubtitles(ctx, w, h, sc, activeHost, progress, isPortrait);
     }
 
-    drawBottomProgress(ctx, w, h, project, globalTime, totalDuration, "#ffe135");
+    drawBottomProgress(ctx, w, h, project, globalTime, totalDuration, isSidekick ? "#2DD4BF" : "#FFE135");
   }
 
   // ==================== MAIN ENTRYPOINT ====================
@@ -1011,19 +1650,36 @@
     }
 
     const timeline = computeTimeline(project);
-    const { entry, localT } = findSceneAt(timeline, globalTime);
+    const { entry, localT, prevEntry } = findSceneAt(timeline, globalTime);
     if (!entry) return null;
 
-    if (project.theme === "storytime") {
+    const sc = entry.scene;
+    const stageMode = detectStageMode(sc);
+
+    // Dispatch to specialized high-energy stages automatically!
+    if (stageMode === "quiz_question") {
+      renderQuizShowStage(ctx, w, h, project, entry, localT, globalTime, timeline.totalDuration, cache, false);
+    } else if (stageMode === "quiz_answer") {
+      renderQuizShowStage(ctx, w, h, project, entry, localT, globalTime, timeline.totalDuration, cache, true);
+    } else if (stageMode === "cyber_chat") {
+      renderCyberChatStage(ctx, w, h, project, entry, localT, globalTime, timeline.totalDuration, cache);
+    } else if (project.theme === "storytime") {
       renderStorytimeScene(ctx, w, h, project, entry, localT, globalTime, timeline.totalDuration, cache);
     } else {
       renderNotebookLMScene(ctx, w, h, project, entry, localT, globalTime, timeline.totalDuration, cache);
     }
 
-    if (project.theme !== "storytime" && entry.index > 0 && localT < 0.22) {
-      const fadeAlpha = (1 - easeInOutQuad(localT / 0.22)) * 0.55;
-      ctx.fillStyle = `rgba(11, 15, 23, ${fadeAlpha.toFixed(3)})`;
+    // Crisp diagonal comic/editorial transition wipe on scene cuts (0.18s)
+    const isNewAct = !prevEntry || prevEntry.scene.act !== sc.act;
+    if (isNewAct && entry.index > 0) {
+      drawActTitleBumper(ctx, w, h, sc, localT);
+    } else if (entry.index > 0 && localT < 0.18) {
+      const wipeT = easeInOutQuad(localT / 0.18);
+      ctx.save();
+      ctx.fillStyle = project.theme === "storytime" ? "rgba(15, 23, 42, 0.55)" : "rgba(11, 15, 23, 0.50)";
+      ctx.globalAlpha = 1 - wipeT;
       ctx.fillRect(0, 0, w, h);
+      ctx.restore();
     }
 
     return {

@@ -977,7 +977,7 @@ def build_30min_template():
             },
         },
         "bgm": {
-            "track": "upbeat_indie",
+            "track": "auto_mood",
             "volume": 0.20,
             "ducking": True,
         },

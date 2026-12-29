@@ -271,6 +271,32 @@ def generate_sfx_pack():
                 out[i] += (math.sin(2 * math.pi * f * t) * 0.7 + math.sin(4 * math.pi * f * t) * 0.25) * env * 0.22
         return out
 
+    # 11. countdown (Quiz Show tick-tock)
+    def make_countdown():
+        n = int(sr * 1.1)
+        out = [0.0] * n
+        for idx, freq in enumerate([880.0, 880.0, 1174.66]):
+            start = int(idx * 0.34 * sr)
+            for i in range(start, min(n, start + int(0.10 * sr))):
+                t = (i - start) / sr
+                env = math.exp(-t * 32.0) * min(1.0, t / 0.004)
+                out[i] += math.sin(2 * math.pi * freq * t) * env * 0.45
+        return out
+
+    # 12. fanfare (Celebratory Quiz answer / Act Bumper chime)
+    def make_fanfare():
+        n = int(sr * 0.72)
+        out = [0.0] * n
+        notes = [(523.25, 0.0), (659.25, 0.07), (783.99, 0.14), (1046.5, 0.22)]
+        for freq, onset in notes:
+            start = int(onset * sr)
+            for i in range(start, n):
+                t = (i - start) / sr
+                env = math.exp(-t * 5.2) * min(1.0, t / 0.008)
+                val = math.sin(2 * math.pi * freq * t) * 0.65 + math.sin(4 * math.pi * freq * t) * 0.22
+                out[i] += val * env * 0.32
+        return out
+
     save_if_missing("boom", make_boom)
     save_if_missing("pop", make_pop)
     save_if_missing("chime", make_chime)
@@ -283,6 +309,8 @@ def generate_sfx_pack():
     save_if_missing("alarm", lambda: make_siren(880.0, 620.0))
     save_if_missing("rpg", make_rpg)
     save_if_missing("tbc", make_tbc)
+    save_if_missing("countdown", make_countdown)
+    save_if_missing("fanfare", make_fanfare)
     print(f"Generated SFX pack in {SFX_DIR}")
 
 
@@ -425,6 +453,30 @@ def generate_bgm_pack():
         ],
         bpm=74.0,
         style="calm",
+    )
+    # 4. Quiz Game Show (Energetic Funky Major — Gmaj7 - A7 - F#m7 - Bm7)
+    _synth_bgm_loop(
+        BGM_DIR / "quiz_gameshow.wav",
+        chords=[
+            [196.00, 246.94, 293.66, 369.99],  # Gmaj7
+            [220.00, 277.18, 329.63, 392.00],  # A7
+            [185.00, 220.00, 277.18, 329.63],  # F#m7
+            [246.94, 293.66, 369.99, 440.00],  # Bm7
+        ],
+        bpm=122.0,
+        style="upbeat",
+    )
+    # 5. Cyber / Red-Flag Tension (Sleek Minor Investigative Pulse — Am7 - Fmaj7 - Dm7 - E7)
+    _synth_bgm_loop(
+        BGM_DIR / "cyber_tension.wav",
+        chords=[
+            [220.00, 261.63, 329.63, 392.00],  # Am7
+            [174.61, 220.00, 261.63, 329.63],  # Fmaj7
+            [146.83, 174.61, 220.00, 261.63],  # Dm7
+            [164.81, 207.65, 246.94, 293.66],  # E7
+        ],
+        bpm=94.0,
+        style="lofi",
     )
     print(f"Generated BGM pack in {BGM_DIR}")
 

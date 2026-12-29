@@ -39,6 +39,69 @@ def resolve_sfx_path(fx: str) -> Optional[Path]:
     return p if p.exists() else None
 
 
+def pick_mood_bgm_for_act(act: int, title: str = "") -> str:
+    low = (title or "").lower()
+    if act == 16 or "quiz" in low or "เฉลย" in low:
+        return "quiz_gameshow"
+    if act in (3, 10, 12, 13, 15) or "sextortion" in low or "ธงแดง" in low or "red flag" in low:
+        return "cyber_tension"
+    if act in (2, 4, 8, 14, 17):
+        return "lofi_study"
+    return "upbeat_indie"
+
+
+def _build_auto_mood_bgm(project: VideoProject, scene_audio_meta: list[dict], work_dir: Path) -> Optional[Path]:
+    """Build a seamless multi-mood BGM track that switches music smoothly by Act/Mood."""
+    if not scene_audio_meta:
+        return None
+
+    # Group consecutive scenes sharing the same BGM track into contiguous spans
+    spans: list[tuple[str, float]] = []
+    for item in scene_audio_meta:
+        idx = item["index"]
+        sc = project.scenes[idx] if idx < len(project.scenes) else None
+        track = pick_mood_bgm_for_act(sc.act if sc else 1, (sc.title or "") if sc else "")
+        dur = float(item["scene_duration"])
+        if spans and spans[-1][0] == track:
+            spans[-1] = (track, spans[-1][1] + dur)
+        else:
+            spans.append((track, dur))
+
+    part_files: list[Path] = []
+    for s_idx, (track, dur) in enumerate(spans):
+        src = resolve_bgm_path(track)
+        if not src:
+            continue
+        out_part = work_dir / f"bgm_span_{s_idx:03d}.wav"
+        fade_d = min(0.45, dur * 0.25)
+        fade_out_st = max(0.0, dur - fade_d)
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(src),
+                "-af", f"aresample=44100,aformat=channel_layouts=stereo,atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,afade=t=in:st=0:d={fade_d:.3f},afade=t=out:st={fade_out_st:.3f}:d={fade_d:.3f}",
+                "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", str(out_part),
+            ],
+            capture_output=True,
+            check=True,
+        )
+        part_files.append(out_part)
+
+    if not part_files:
+        return None
+    if len(part_files) == 1:
+        return part_files[0]
+
+    concat_txt = work_dir / "bgm_concat.txt"
+    concat_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in part_files), encoding="utf-8")
+    merged = work_dir / "bgm_auto_mood.wav"
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c:a", "pcm_s16le", "-ar", "44100", "-ac", "2", str(merged)],
+        capture_output=True,
+        check=True,
+    )
+    return merged
+
+
 def _mix_sfx_chunked(
     sfx_inputs: list[tuple[Path, int]],
     total_duration: float,
@@ -144,15 +207,34 @@ def build_master_audio(
     sfx_track: Optional[Path] = None
     if project.sfxEnabled:
         sfx_inputs: list[tuple[Path, int]] = []
+        prev_act = None
         for idx, item in enumerate(scene_audio_meta):
-            sfx_p = resolve_sfx_path(item.get("fx", ""))
+            sc = project.scenes[idx] if idx < len(project.scenes) else None
+            fx_name = item.get("fx", "")
+            # Auto-enhance Quiz Show & Act Title Bumper cues
+            if sc:
+                t_up = (sc.title or "").upper()
+                if "QUIZ #" in t_up:
+                    fx_name = "countdown"
+                elif "เฉลย #" in (sc.title or ""):
+                    fx_name = "fanfare"
+                elif prev_act is not None and sc.act != prev_act and fx_name in ("", "none", "pop", "whoosh"):
+                    fx_name = "fanfare"
+                prev_act = sc.act
+            sfx_p = resolve_sfx_path(fx_name)
             if sfx_p:
                 delay_ms = max(0, int(round(timestamps[idx] * 1000)))
                 sfx_inputs.append((sfx_p, delay_ms))
         sfx_track = _mix_sfx_chunked(sfx_inputs, total_duration, work_dir)
 
-    # Step 3: Mix VO + SFX + BGM (with Sidechain Auto-Ducking!)
-    bgm_path = resolve_bgm_path(project.bgm.track) if project.bgm else None
+    # Step 3: Mix VO + SFX + BGM (with Dynamic Auto-Mood BGM + Sidechain Auto-Ducking!)
+    bgm_track_id = project.bgm.track if project.bgm else "none"
+    is_auto_mood = bgm_track_id == "auto_mood"
+    bgm_path = (
+        _build_auto_mood_bgm(project, scene_audio_meta, work_dir)
+        if is_auto_mood
+        else resolve_bgm_path(bgm_track_id)
+    )
     bgm_vol = max(0.0, min(1.0, float(project.bgm.volume if project.bgm else 0.22)))
     fade_out_start = max(0.0, total_duration - 1.6)
 
@@ -164,7 +246,10 @@ def build_master_audio(
     mix_inputs = []
 
     if bgm_path and bgm_vol > 0.005:
-        cmd.extend(["-stream_loop", "-1", "-i", str(bgm_path)])
+        if is_auto_mood:
+            cmd.extend(["-i", str(bgm_path)])
+        else:
+            cmd.extend(["-stream_loop", "-1", "-i", str(bgm_path)])
         bgm_idx = input_idx
         input_idx += 1
         bgm_base_gain = bgm_vol * 0.65

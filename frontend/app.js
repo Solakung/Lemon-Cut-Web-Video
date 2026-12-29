@@ -60,9 +60,21 @@
     state.activeAudioSceneIdx = -1;
   }
 
-  function getBgmUrl(trackId) {
+  function pickMoodBgmId(sc) {
+    const act = Number(sc?.act || 1);
+    const low = String(sc?.title || "").toLowerCase();
+    if (act === 16 || low.includes("quiz") || low.includes("เฉลย")) return "quiz_gameshow";
+    if ([3, 10, 12, 13, 15].includes(act) || low.includes("sextortion") || low.includes("ธงแดง") || low.includes("red flag")) {
+      return "cyber_tension";
+    }
+    if ([2, 4, 8, 14, 17].includes(act)) return "lofi_study";
+    return "upbeat_indie";
+  }
+
+  function getBgmUrl(trackId, sc) {
     if (!trackId || trackId === "none" || !state.catalog) return "";
-    const found = state.catalog.bgms.find((b) => b.id === trackId);
+    const resolvedId = trackId === "auto_mood" ? pickMoodBgmId(sc) : trackId;
+    const found = state.catalog.bgms.find((b) => b.id === resolvedId);
     return found ? found.url : "";
   }
 
@@ -70,8 +82,8 @@
     if (!state.playing || !entry || !state.project) return;
     const sc = entry.scene;
 
-    // 1. Background Music
-    const bgmUrl = getBgmUrl(state.project.bgm?.track);
+    // 1. Background Music (with Auto-Mood dynamic switching!)
+    const bgmUrl = getBgmUrl(state.project.bgm?.track, sc);
     const baseVol = Number(state.project.bgm?.volume ?? 0.22);
     const duckedVol = state.project.bgm?.ducking ? baseVol * 0.42 : baseVol;
 

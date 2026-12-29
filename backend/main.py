@@ -107,8 +107,11 @@ def serve_legacy():
 def get_catalog():
     sprites = sorted(p.stem for p in (ASSETS_DIR / "sprites").glob("*.png"))
     bgms = [
-        {"id": "lofi_study", "label": "Warm Lo-Fi Study (NotebookLM)", "url": "/assets/bgm/lofi_study.wav"},
+        {"id": "auto_mood", "label": "สลับเพลงอัตโนมัติตามอารมณ์องก์ (แนะนำ!)", "url": "/assets/bgm/upbeat_indie.wav"},
         {"id": "upbeat_indie", "label": "Upbeat Indie Storytime (Lemon-Cut)", "url": "/assets/bgm/upbeat_indie.wav"},
+        {"id": "lofi_study", "label": "Warm Lo-Fi Study (NotebookLM)", "url": "/assets/bgm/lofi_study.wav"},
+        {"id": "quiz_gameshow", "label": "Quiz Game Show Groove (สนุกตื่นเต้น)", "url": "/assets/bgm/quiz_gameshow.wav"},
+        {"id": "cyber_tension", "label": "Cyber / Mystery Pulse (จริงจังลุ้นระทึก)", "url": "/assets/bgm/cyber_tension.wav"},
         {"id": "calm_explainer", "label": "Calm Documentary Explainer", "url": "/assets/bgm/calm_explainer.wav"},
         {"id": "none", "label": "ไม่ใส่เพลงพื้นหลัง", "url": ""},
     ]
