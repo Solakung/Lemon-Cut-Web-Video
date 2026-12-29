@@ -81,36 +81,36 @@ EDGE_BOY_FFMPEG_FILTERS = {
     "boy2": "aresample=24000,asetrate=22080,aresample=24000,atempo=1.0870,bass=g=3:f=180,silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB",
 }
 
-MOOD_DIRECTOR_NOTES = {
-    "shock": "เด็กหนุ่มไทยอายุ 15-16 ตกใจสุดขีด เสียงแหลมพุ่งขึ้น จังหวะพูดรัวกระชับเหมือนกำลังเถียงกับเพื่อนสนิทแล้วเจอเรื่องช็อก!",
-    "panic": "เด็กหนุ่มไทยลนลาน โวยวายแบบตลกๆ พูดเร็วสะดุ้ง เหมือนกำลังแก้ตัวหรือเถียงเพื่อนข้างโต๊ะแบบเอาเป็นเอาตาย",
-    "cheeky": "เด็กชายวัยรุ่นกวนๆ ปากไว ยิ้มเยาะนิดๆ ในน้ำเสียง แซวเพื่อนแล้วเน้นจังหวะตบมุกให้แสบๆ คันๆ เหมือนเด็กผู้ชายคุยกันจริง",
-    "serious": "เด็กชายวัยรุ่นเปลี่ยนโหมดมาพูดจริงจัง ชัดถ้อยชัดคำ น่าเชื่อถือ แต่ยังคงความเป็นเพื่อนผู้ชายคุยกัน ไม่ใช่ผู้ประกาศข่าว",
-    "sparkle": "เด็กหนุ่มไทยเสียงสดใส ตื่นเต้น พลังบวก เฮฮาเหมือนเชียร์เพื่อนและสรุปของดีให้ฟังอย่างเป็นกันเอง",
-    "deadpan": "เด็กชายวัยรุ่นสายหน้านิ่ง พูดเรียบๆ กวนประสาท เสียงต่ำลงนิดหน่อย ตบมุกสวนเพื่อนแบบไม่กะพริบตา",
-    "dry": "เด็กหนุ่มเซ็งเบาๆ แห้งๆ ประชดเพื่อนหน้าตาย น้ำเสียงเหมือนถอนหายใจแล้วสวนกลับสั้นๆ คมๆ",
-    "tired": "เด็กชายวัยรุ่นเหนื่อยใจ ถอนหายใจแบบปลงๆ พูดช้าลงนิดหน่อยเหมือนเพิ่งเถียงกับเพื่อนจนหมดแรง",
-    "sketch_bw": "เด็กหนุ่มเล่าเรื่องดราม่าสุดเว่อร์แบบลุ้นระทึก โอเวอร์แอคติ้งนิดๆ สไตล์เล่าเรื่องขำๆ ให้เพื่อนผู้ชายฟัง",
+GEMINI_STYLE_CUES = {
+    "host_a": {
+        "shock": "shocked, loud energetic teenage boy exclaiming in disbelief while arguing with his best friend",
+        "panic": "panicked, fast-talking flustered teenage boy arguing defensively in a funny way",
+        "cheeky": "playful, teasing teenage boy bantering and joking with his buddy, upbeat and lively",
+        "serious": "sincere, earnest teenage boy speaking clearly and seriously to his friend",
+        "sparkle": "excited, cheerful teenage boy sharing good news enthusiastically",
+        "deadpan": "dry, unimpressed teenage boy delivering a flat sarcastic comeback",
+        "dry": "mildly annoyed, sarcastic teenage boy teasing back",
+        "tired": "exhausted teenage boy sighing after arguing, slower tired delivery",
+        "sketch_bw": "overdramatic teenage boy telling a suspenseful funny story",
+    },
+    "host_b": {
+        "deadpan": "deadpan, sarcastic teenage boy roasting his best friend calmly with sharp comic timing",
+        "dry": "dry, unimpressed teenage boy giving a blunt witty comeback",
+        "cheeky": "teasing, mischievous teenage boy arguing back and poking fun at his friend",
+        "shock": "surprised teenage boy reacting suddenly while arguing with his friend",
+        "panic": "flustered teenage boy talking fast and firing back in an argument",
+        "serious": "calm, grounded teenage boy explaining facts clearly to his buddy",
+        "sparkle": "friendly, upbeat teenage boy hyping up his friend warmly",
+        "tired": "exasperated teenage boy sighing in disbelief at his friend",
+        "sketch_bw": "dramatic deadpan teenage boy narrating a twist",
+    },
 }
 
 
-def _build_gemini_tts_prompt(text: str, speaker: str, mood: str) -> str:
-    persona = (
-        "เด็กชายวัยรุ่นไทยอายุ 15-16 ปี (ผู้ชายเท่านั้น ห้ามใช้เสียงผู้หญิง) สายกวนหน้านิ่ง ชอบเถียงกลับและตบมุกสวนเพื่อนสนิทแบบธรรมชาติ ห้ามอ่านราบเรียบเหมือนหุ่นยนต์หรือผู้ประกาศข่าว"
-        if speaker == "host_b"
-        else "เด็กชายวัยรุ่นไทยอายุ 15-16 ปี (ผู้ชายเท่านั้น ห้ามใช้เสียงผู้หญิง) สายขี้โวยวาย ปากไว เอนเนอร์จี้สูง เหมือนกำลังเถียงและเม้าท์เรื่องมันส์ๆ กับเพื่อนผู้ชายข้างโต๊ะ ห้ามอ่านราบเรียบ"
-    )
-    mood_note = MOOD_DIRECTOR_NOTES.get(
-        mood,
-        "เด็กชายวัยรุ่น 2 คนกำลังเถียงกันและตบมุกกันอย่างสนุกสนาน เป็นธรรมชาติเหมือนคนจริง",
-    )
-    return (
-        "คำแนะนำการแสดง (ห้ามอ่านออกเสียงส่วนนี้): "
-        f"บทบาทของคุณคือ{persona} "
-        f"อารมณ์ฉากนี้คือ: {mood_note} "
-        "จงออกเสียงอ่านเฉพาะประโยคบทพูดภาษาไทยด้านล่างให้สมจริง เต็มอารมณ์ เหมือนเด็กผู้ชาย 2 คนเถียงกันจริงๆ:\n\n"
-        f"{text.strip()}"
-    )
+def _get_gemini_style_cue(speaker: str, mood: str) -> str:
+    sp_key = "host_b" if speaker == "host_b" else "host_a"
+    table = GEMINI_STYLE_CUES[sp_key]
+    return table.get(mood, table["cheeky"])
 
 
 def probe_audio_duration(path: Path) -> float:
@@ -248,7 +248,11 @@ def _convert_gemini_audio_to_mp3(audio_bytes: bytes, mime_type: str, out_path: P
     rate_match = re.search(r"rate=(\d+)", mime_low)
     sample_rate = int(rate_match.group(1)) if rate_match else 24000
 
-    if "pcm" in mime_low or "l16" in mime_low:
+    # Gemini 3.8 unary generateContent returns complete RIFF WAV bytes by default.
+    # Detect RIFF header / wav MIME FIRST before treating as headerless raw PCM.
+    is_wav = audio_bytes[:4] == b"RIFF" or "wav" in mime_low
+
+    if not is_wav and ("pcm" in mime_low or "l16" in mime_low):
         proc = subprocess.run(
             [
                 "ffmpeg", "-y",
@@ -267,7 +271,7 @@ def _convert_gemini_audio_to_mp3(audio_bytes: bytes, mime_type: str, out_path: P
         if proc.returncode != 0:
             raise RuntimeError(f"FFmpeg PCM->MP3 failed: {proc.stderr.decode('utf-8', errors='ignore')[:400]}")
     else:
-        suffix = ".wav" if "wav" in mime_low else ".bin"
+        suffix = ".wav" if is_wav else ".bin"
         with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tf:
             tf.write(audio_bytes)
             tmp_path = Path(tf.name)
@@ -292,6 +296,25 @@ def _convert_gemini_audio_to_mp3(audio_bytes: bytes, mime_type: str, out_path: P
                 pass
 
 
+def _build_gemini_payload(pure_text: str, gemini_voice: str, style_cue: str, use_metadata: bool) -> dict:
+    # CRITICAL: Put ONLY the verbatim spoken dialogue in parts[0].text!
+    # Never prepend acting instructions inside text, or Gemini TTS will read them aloud.
+    part: dict = {"text": pure_text}
+    if use_metadata and style_cue:
+        part["speechMetadata"] = {"style": style_cue}
+    return {
+        "contents": [{"role": "user", "parts": [part]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {"voiceName": gemini_voice}
+                }
+            },
+        },
+    }
+
+
 async def _synthesize_gemini(
     text: str,
     voice: str,
@@ -309,21 +332,8 @@ async def _synthesize_gemini(
         if m and m not in candidates_models:
             candidates_models.append(m)
 
-    prompt = _build_gemini_tts_prompt(text, speaker, mood)
-
-    # IMPORTANT: Do NOT pass systemInstruction (rejected by TTS preview models)
-    # and do NOT set low temperature (causes silence/stalls on Gemini TTS).
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {
-                "voiceConfig": {
-                    "prebuiltVoiceConfig": {"voiceName": gemini_voice}
-                }
-            },
-        },
-    }
+    pure_text = text.strip()
+    style_cue = _get_gemini_style_cue(speaker, mood)
     headers = {
         "x-goog-api-key": api_key,
         "Content-Type": "application/json",
@@ -333,14 +343,24 @@ async def _synthesize_gemini(
     async with httpx.AsyncClient(timeout=90.0) as client:
         for model_id in candidates_models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent"
+            use_metadata = model_id.startswith("gemini-3.")
             model_not_found = False
             for attempt in range(4):
                 try:
+                    payload = _build_gemini_payload(pure_text, gemini_voice, style_cue, use_metadata)
                     resp = await client.post(url, headers=headers, json=payload)
                     if resp.status_code == 404:
                         last_err = RuntimeError(f"Gemini TTS model {model_id} not found (HTTP 404)")
                         model_not_found = True
                         break
+                    if (
+                        resp.status_code == 400
+                        and use_metadata
+                        and ("speechMetadata" in resp.text or "Invalid JSON payload" in resp.text)
+                    ):
+                        # Retry cleanly with ONLY verbatim dialogue and zero prompt text
+                        use_metadata = False
+                        continue
                     if resp.status_code == 429 or resp.status_code >= 500:
                         last_err = RuntimeError(f"Gemini TTS HTTP {resp.status_code}: {resp.text[:240]}")
                         await asyncio.sleep(2.0 * (attempt + 1))

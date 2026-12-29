@@ -761,16 +761,29 @@
 
   const GEMINI_VOICE_SET = new Set(["Puck", "Charon", "Fenrir", "Kore", "Aoede", "Zephyr", "Orus", "Leda"]);
 
-  const GEMINI_MOOD_NOTES = {
-    shock: "เด็กหนุ่มไทยอายุ 15-16 ตกใจสุดขีด เสียงแหลมพุ่งขึ้น จังหวะพูดรัวกระชับเหมือนกำลังเถียงกับเพื่อนสนิทแล้วเจอเรื่องช็อก!",
-    panic: "เด็กหนุ่มไทยลนลาน โวยวายแบบตลกๆ พูดเร็วสะดุ้ง เหมือนกำลังแก้ตัวหรือเถียงเพื่อนข้างโต๊ะแบบเอาเป็นเอาตาย",
-    cheeky: "เด็กชายวัยรุ่นกวนๆ ปากไว ยิ้มเยาะนิดๆ ในน้ำเสียง แซวเพื่อนแล้วเน้นจังหวะตบมุกให้แสบๆ คันๆ เหมือนเด็กผู้ชายคุยกันจริง",
-    serious: "เด็กชายวัยรุ่นเปลี่ยนโหมดมาพูดจริงจัง ชัดถ้อยชัดคำ น่าเชื่อถือ แต่ยังคงความเป็นเพื่อนผู้ชายคุยกัน ไม่ใช่ผู้ประกาศข่าว",
-    sparkle: "เด็กหนุ่มไทยเสียงสดใส ตื่นเต้น พลังบวก เฮฮาเหมือนเชียร์เพื่อนและสรุปของดีให้ฟังอย่างเป็นกันเอง",
-    deadpan: "เด็กชายวัยรุ่นสายหน้านิ่ง พูดเรียบๆ กวนประสาท เสียงต่ำลงนิดหน่อย ตบมุกสวนเพื่อนแบบไม่กะพริบตา",
-    dry: "เด็กหนุ่มเซ็งเบาๆ แห้งๆ ประชดเพื่อนหน้าตาย น้ำเสียงเหมือนถอนหายใจแล้วสวนกลับสั้นๆ คมๆ",
-    tired: "เด็กชายวัยรุ่นเหนื่อยใจ ถอนหายใจแบบปลงๆ พูดช้าลงนิดหน่อยเหมือนเพิ่งเถียงกับเพื่อนจนหมดแรง",
-    sketch_bw: "เด็กหนุ่มเล่าเรื่องดราม่าสุดเว่อร์แบบลุ้นระทึก โอเวอร์แอคติ้งนิดๆ สไตล์เล่าเรื่องขำๆ ให้เพื่อนผู้ชายฟัง",
+  const GEMINI_STYLE_CUES = {
+    host_a: {
+      shock: "shocked, loud energetic teenage boy exclaiming in disbelief while arguing with his best friend",
+      panic: "panicked, fast-talking flustered teenage boy arguing defensively in a funny way",
+      cheeky: "playful, teasing teenage boy bantering and joking with his buddy, upbeat and lively",
+      serious: "sincere, earnest teenage boy speaking clearly and seriously to his friend",
+      sparkle: "excited, cheerful teenage boy sharing good news enthusiastically",
+      deadpan: "dry, unimpressed teenage boy delivering a flat sarcastic comeback",
+      dry: "mildly annoyed, sarcastic teenage boy teasing back",
+      tired: "exhausted teenage boy sighing after arguing, slower tired delivery",
+      sketch_bw: "overdramatic teenage boy telling a suspenseful funny story",
+    },
+    host_b: {
+      deadpan: "deadpan, sarcastic teenage boy roasting his best friend calmly with sharp comic timing",
+      dry: "dry, unimpressed teenage boy giving a blunt witty comeback",
+      cheeky: "teasing, mischievous teenage boy arguing back and poking fun at his friend",
+      shock: "surprised teenage boy reacting suddenly while arguing with his friend",
+      panic: "flustered teenage boy talking fast and firing back in an argument",
+      serious: "calm, grounded teenage boy explaining facts clearly to his buddy",
+      sparkle: "friendly, upbeat teenage boy hyping up his friend warmly",
+      tired: "exasperated teenage boy sighing in disbelief at his friend",
+      sketch_bw: "dramatic deadpan teenage boy narrating a twist",
+    },
   };
 
   function getSelectedTtsProvider() {
@@ -789,19 +802,9 @@
     return "";
   }
 
-  function buildGeminiTtsPrompt(text, speaker, mood) {
-    const persona =
-      speaker === "host_b"
-        ? "เด็กชายวัยรุ่นไทยอายุ 15-16 ปี (ผู้ชายเท่านั้น ห้ามใช้เสียงผู้หญิง) สายกวนหน้านิ่ง ชอบเถียงกลับและตบมุกสวนเพื่อนสนิทแบบธรรมชาติ ห้ามอ่านราบเรียบเหมือนหุ่นยนต์หรือผู้ประกาศข่าว"
-        : "เด็กชายวัยรุ่นไทยอายุ 15-16 ปี (ผู้ชายเท่านั้น ห้ามใช้เสียงผู้หญิง) สายขี้โวยวาย ปากไว เอนเนอร์จี้สูง เหมือนกำลังเถียงและเม้าท์เรื่องมันส์ๆ กับเพื่อนผู้ชายข้างโต๊ะ ห้ามอ่านราบเรียบ";
-    const note =
-      GEMINI_MOOD_NOTES[mood] ||
-      "เด็กชายวัยรุ่น 2 คนกำลังเถียงกันและตบมุกกันอย่างสนุกสนาน เป็นธรรมชาติเหมือนคนจริง";
-    return (
-      `คำแนะนำการแสดง (ห้ามอ่านออกเสียงส่วนนี้): บทบาทของคุณคือ${persona} ` +
-      `อารมณ์ฉากนี้คือ: ${note} ` +
-      `จงออกเสียงอ่านเฉพาะประโยคบทพูดภาษาไทยด้านล่างให้สมจริง เต็มอารมณ์ เหมือนเด็กผู้ชาย 2 คนเถียงกันจริงๆ:\n\n${String(text || "").trim()}`
-    );
+  function getGeminiStyleCue(speaker, mood) {
+    const table = speaker === "host_b" ? GEMINI_STYLE_CUES.host_b : GEMINI_STYLE_CUES.host_a;
+    return table[mood] || table.cheeky;
   }
 
   function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
@@ -841,27 +844,44 @@
       : "Puck";
     const modelId = (model || "gemini-3.8-flash-tts").trim();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
-    const prompt = buildGeminiTtsPrompt(sc.dialogue, sc.speaker, sc.mood || "cheeky");
+    const pureText = String(sc.dialogue || "").trim();
+    const styleCue = getGeminiStyleCue(sc.speaker, sc.mood || "cheeky");
 
-    // IMPORTANT: Never send systemInstruction or low temperature to Gemini TTS preview models.
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: chosenVoice },
-            },
+    // CRITICAL: Put ONLY the verbatim spoken dialogue in parts[0].text!
+    // Never prepend acting instructions inside text, or Gemini TTS will read them aloud.
+    const buildPayload = (useMetadata) => ({
+      contents: [
+        {
+          role: "user",
+          parts: [
+            useMetadata
+              ? { text: pureText, speechMetadata: { style: styleCue } }
+              : { text: pureText },
+          ],
+        },
+      ],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: chosenVoice },
           },
         },
-      }),
+      },
     });
+
+    const callApi = async (useMetadata) =>
+      fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify(buildPayload(useMetadata)),
+      });
+
+    let useMetadata = modelId.startsWith("gemini-3.");
+    let res = await callApi(useMetadata);
 
     if (!res.ok) {
       let errMsg = `Gemini TTS HTTP ${res.status}`;
@@ -869,7 +889,26 @@
         const errJson = await res.json();
         errMsg = errJson?.error?.message || errMsg;
       } catch (e) {}
-      throw new Error(errMsg);
+
+      // Fallback cleanly to pure verbatim dialogue if model rejects speechMetadata
+      if (
+        res.status === 400 &&
+        useMetadata &&
+        (errMsg.includes("speechMetadata") || errMsg.includes("Invalid JSON payload"))
+      ) {
+        useMetadata = false;
+        res = await callApi(false);
+        if (!res.ok) {
+          let retryMsg = `Gemini TTS HTTP ${res.status}`;
+          try {
+            const retryJson = await res.json();
+            retryMsg = retryJson?.error?.message || retryMsg;
+          } catch (e) {}
+          throw new Error(retryMsg);
+        }
+      } else {
+        throw new Error(errMsg);
+      }
     }
 
     const data = await res.json();
@@ -889,16 +928,44 @@
     const rateMatch = mimeLow.match(/rate=(\d+)/);
     const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
 
+    const bin = atob(inline.data);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+
+    const isRiffWav =
+      arr.length >= 4 &&
+      arr[0] === 0x52 && // R
+      arr[1] === 0x49 && // I
+      arr[2] === 0x46 && // F
+      arr[3] === 0x46;   // F
+    const isWav = isRiffWav || mimeLow.includes("wav");
+
     let blobUrl;
     let voDur;
-    if (mimeLow.includes("pcm") || mimeLow.includes("l16")) {
+    if (isWav) {
+      const blob = new Blob([arr], { type: "audio/wav" });
+      blobUrl = URL.createObjectURL(blob);
+      const fallbackDur = Math.max(0.5, Number(((arr.length - 44) / (sampleRate * 2)).toFixed(3)));
+      voDur = await new Promise((resolve) => {
+        const probe = new Audio(blobUrl);
+        let settled = false;
+        const finish = (v) => {
+          if (!settled) {
+            settled = true;
+            resolve(v);
+          }
+        };
+        probe.addEventListener("loadedmetadata", () =>
+          finish(Number.isFinite(probe.duration) && probe.duration > 0 ? Number(probe.duration.toFixed(3)) : fallbackDur)
+        );
+        probe.addEventListener("error", () => finish(fallbackDur));
+        setTimeout(() => finish(fallbackDur), 800);
+      });
+    } else if (mimeLow.includes("pcm") || mimeLow.includes("l16")) {
       const { blob, duration } = pcm16ToWavBlob(inline.data, sampleRate);
       blobUrl = URL.createObjectURL(blob);
       voDur = Number(duration.toFixed(3));
     } else {
-      const bin = atob(inline.data);
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       const blob = new Blob([arr], { type: inline.mimeType || "audio/wav" });
       blobUrl = URL.createObjectURL(blob);
       voDur = await new Promise((resolve) => {
