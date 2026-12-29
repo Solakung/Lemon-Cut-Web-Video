@@ -1,8 +1,8 @@
 """
-Studio Audio Mixer using FFmpeg.
+Studio Audio Mixer using FFmpeg — engineered for short AND long-form (30–60+ min, 300+ scenes) videos.
 Mixes:
 1. Per-scene synthesized voiceovers padded to exact scene durations (0 ms drift)
-2. Scene SFX cues placed at exact scene timestamps (adelay + amix)
+2. Scene SFX cues placed at exact scene timestamps using chunked FFmpeg mixing (scales safely to 500+ scenes!)
 3. Looped Background Music (BGM) with smooth fade-in/out and sidechaincompress Auto-Ducking under speech!
 """
 
@@ -39,6 +39,56 @@ def resolve_sfx_path(fx: str) -> Optional[Path]:
     return p if p.exists() else None
 
 
+def _mix_sfx_chunked(
+    sfx_inputs: list[tuple[Path, int]],
+    total_duration: float,
+    work_dir: Path,
+    chunk_size: int = 24,
+) -> Optional[Path]:
+    """Mix arbitrary numbers of SFX cues safely in small batches so 300+ scene (30+ min) renders never overflow FFmpeg."""
+    if not sfx_inputs:
+        return None
+
+    batch_wavs: list[Path] = []
+    for b_idx in range(0, len(sfx_inputs), chunk_size):
+        chunk = sfx_inputs[b_idx : b_idx + chunk_size]
+        batch_out = work_dir / f"sfx_batch_{b_idx // chunk_size:03d}.wav"
+        cmd = ["ffmpeg", "-y", "-f", "lavfi", "-t", f"{total_duration:.3f}", "-i", "anullsrc=r=44100:cl=stereo"]
+        filter_parts = ["[0:a]volume=0[base]"]
+        mix_labels = ["[base]"]
+        for i, (sfx_p, delay_ms) in enumerate(chunk, start=1):
+            cmd.extend(["-i", str(sfx_p)])
+            lbl = f"[s{i}]"
+            filter_parts.append(
+                f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.36,adelay={delay_ms}|{delay_ms}{lbl}"
+            )
+            mix_labels.append(lbl)
+        filter_parts.append(
+            f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,atrim=0:{total_duration:.3f}[sfxout]"
+        )
+        cmd.extend(["-filter_complex", ";".join(filter_parts), "-map", "[sfxout]", "-ar", "44100", "-ac", "2", str(batch_out)])
+        subprocess.run(cmd, capture_output=True, check=True)
+        batch_wavs.append(batch_out)
+
+    if len(batch_wavs) == 1:
+        return batch_wavs[0]
+
+    # Merge batch WAVs into one final SFX track
+    sfx_final = work_dir / "sfx_mix.wav"
+    cmd = ["ffmpeg", "-y"]
+    labels = []
+    for i, bw in enumerate(batch_wavs):
+        cmd.extend(["-i", str(bw)])
+        labels.append(f"[{i}:a]")
+    cmd.extend([
+        "-filter_complex",
+        f"{''.join(labels)}amix=inputs={len(labels)}:duration=first:normalize=0[out]",
+        "-map", "[out]", "-ar", "44100", "-ac", "2", str(sfx_final),
+    ])
+    subprocess.run(cmd, capture_output=True, check=True)
+    return sfx_final
+
+
 def build_master_audio(
     project: VideoProject,
     scene_audio_meta: list[dict],
@@ -60,8 +110,7 @@ def build_master_audio(
         timestamps.append(cursor)
         sc_dur = float(item["scene_duration"])
         src = Path(item["audio_path"])
-        padded = work_dir / f"seg_{item['index']:03d}.wav"
-        # Add 0.08s slight lead-in breath on scenes after first so cut feels natural
+        padded = work_dir / f"seg_{item['index']:04d}.wav"
         lead_ms = 80 if item["index"] > 0 else 60
         subprocess.run(
             [
@@ -91,7 +140,7 @@ def build_master_audio(
         check=True,
     )
 
-    # Step 2: Optional SFX mix track
+    # Step 2: Optional SFX mix track (chunked so 300+ scenes work reliably!)
     sfx_track: Optional[Path] = None
     if project.sfxEnabled:
         sfx_inputs: list[tuple[Path, int]] = []
@@ -100,25 +149,7 @@ def build_master_audio(
             if sfx_p:
                 delay_ms = max(0, int(round(timestamps[idx] * 1000)))
                 sfx_inputs.append((sfx_p, delay_ms))
-
-        if sfx_inputs:
-            # Cap concurrent FFmpeg inputs if project is huge (batching safely up to 90 scenes)
-            sfx_track = work_dir / "sfx_mix.wav"
-            cmd = ["ffmpeg", "-y", "-f", "lavfi", "-t", f"{total_duration:.3f}", "-i", "anullsrc=r=44100:cl=stereo"]
-            filter_parts = ["[0:a]volume=0[base]"]
-            mix_labels = ["[base]"]
-            for i, (sfx_p, delay_ms) in enumerate(sfx_inputs, start=1):
-                cmd.extend(["-i", str(sfx_p)])
-                lbl = f"[s{i}]"
-                filter_parts.append(
-                    f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.36,adelay={delay_ms}|{delay_ms}{lbl}"
-                )
-                mix_labels.append(lbl)
-            filter_parts.append(
-                f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,atrim=0:{total_duration:.3f}[sfxout]"
-            )
-            cmd.extend(["-filter_complex", ";".join(filter_parts), "-map", "[sfxout]", "-ar", "44100", "-ac", "2", str(sfx_track)])
-            subprocess.run(cmd, capture_output=True, check=True)
+        sfx_track = _mix_sfx_chunked(sfx_inputs, total_duration, work_dir)
 
     # Step 3: Mix VO + SFX + BGM (with Sidechain Auto-Ducking!)
     bgm_path = resolve_bgm_path(project.bgm.track) if project.bgm else None
@@ -127,7 +158,6 @@ def build_master_audio(
 
     cmd = ["ffmpeg", "-y", "-i", str(vo_track)]
     filters = []
-    # Slight voice clarity EQ + presence boost + split for sidechain
     filters.append("[0:a]highpass=f=80,acompressor=threshold=-18dB:ratio=2.5:attack=10:release=120,volume=1.15[vo_clean]")
 
     input_idx = 1
@@ -146,7 +176,6 @@ def build_master_audio(
         )
         if project.bgm.ducking:
             filters.append("[vo_clean]asplit=2[vo_main][vo_sc]")
-            # Smooth broadcast sidechain ducking: music dips ~7-9dB when host speaks
             filters.append(
                 "[bgm_raw][vo_sc]sidechaincompress=threshold=0.025:ratio=6:attack=35:release=380:makeup=1[bgm_ducked]"
             )

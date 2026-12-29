@@ -82,7 +82,7 @@ class GenerateScriptRequest(BaseModel):
     sourceText: str = ""
     topic: str = ""
     style: Literal["notebooklm", "storytime", "podcast"] = "notebooklm"
-    targetScenes: int = Field(default=8, ge=3, le=30)
+    targetScenes: int = Field(default=10, ge=3, le=80)
     language: str = "th"
     provider: Literal["auto", "gemini", "openai", "builtin"] = "auto"
     apiKey: Optional[str] = None

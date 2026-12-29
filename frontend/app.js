@@ -154,6 +154,11 @@
 
     document.getElementById("time-current").textContent = formatTime(state.globalTime);
     document.getElementById("time-total").textContent = formatTime(tl.totalDuration);
+    const pct30 = Math.min(100, Math.round((tl.totalDuration / 1800) * 100));
+    const badge30 = document.getElementById("target-30m-badge");
+    if (badge30) {
+      badge30.textContent = `${formatTime(tl.totalDuration)} / 30:00 นาที (${pct30}%)`;
+    }
     const scrubber = document.getElementById("scrubber");
     scrubber.max = String(tl.totalDuration.toFixed(2));
     scrubber.value = String(state.globalTime.toFixed(2));
@@ -469,14 +474,31 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "สร้างสคริปต์ไม่สำเร็จ");
       document.getElementById("gen-engine-info").textContent = `สร้างด้วย: ${data.engine}`;
-      await loadProject(data.project, `สร้างสคริปต์ ${data.project.scenes.length} ฉากเสร็จแล้ว! กำลังสร้างเสียงพากย์จริง...`);
-      // Automatically synthesize voices right away for instant NotebookLM experience!
-      await handleSynthesizeVoices(true);
+
+      const genMode = document.getElementById("gen-mode")?.value || "append";
+      if (genMode === "append" && state.project && state.project.scenes.length > 0) {
+        const prevCount = state.project.scenes.length;
+        const maxAct = Math.max(1, ...state.project.scenes.map((s) => Number(s.act) || 1));
+        const newScenes = (data.project.scenes || []).map((sc, i) => ({
+          ...sc,
+          id: `scene_${String(prevCount + i + 1).padStart(3, "0")}`,
+          act: maxAct + (Number(sc.act) || 1),
+        }));
+        state.project.scenes.push(...newScenes);
+        await assetCache.preloadProject(state.project);
+        renderSceneList();
+        renderSceneStrip();
+        selectScene(prevCount, true);
+        showToast(`ต่อเพิ่มอีก ${newScenes.length} ฉากแล้ว (รวมทั้งหมด ${state.project.scenes.length} ฉาก)!`);
+      } else {
+        await loadProject(data.project, `สร้างสคริปต์ ${data.project.scenes.length} ฉากเสร็จแล้ว! กำลังสร้างเสียงพากย์จริง...`);
+        await handleSynthesizeVoices(true);
+      }
     } catch (e) {
       showToast(e.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = "สร้างบทพากย์ 2 โฮสต์ + จัดฉากอัตโนมัติ";
+      btn.textContent = "สร้างบทพากย์ 2 โฮสต์ + ต่อเข้าไทม์ไลน์";
     }
   }
 
@@ -883,6 +905,37 @@
     });
     document.getElementById("scrubber").addEventListener("input", (e) => seekToTime(Number(e.target.value)));
 
+    // Save / Load Project JSON
+    document.getElementById("btn-save-json").addEventListener("click", () => {
+      if (!state.project) return;
+      const blob = new Blob([JSON.stringify(state.project, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lemon_cut_project_${state.project.scenes.length}scenes.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`บันทึกโปรเจกต์ (${state.project.scenes.length} ฉาก) เป็นไฟล์ .json แล้ว!`);
+    });
+
+    const loadJsonInput = document.getElementById("load-json-input");
+    document.getElementById("btn-load-json").addEventListener("click", () => loadJsonInput.click());
+    loadJsonInput.addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const txt = await f.text();
+        const proj = JSON.parse(txt);
+        if (!proj.scenes || !Array.isArray(proj.scenes)) throw new Error("รูปแบบไฟล์โปรเจกต์ไม่ถูกต้อง");
+        await loadProject(proj, `เปิดโปรเจกต์ "${proj.title}" (${proj.scenes.length} ฉาก) สำเร็จ!`);
+      } catch (err) {
+        showToast(`เปิดไฟล์ไม่สำเร็จ: ${err.message}`);
+      }
+      loadJsonInput.value = "";
+    });
+
     // Spacebar shortcut
     window.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
@@ -899,7 +952,8 @@
   async function init() {
     bindEvents();
     await fetchCatalog();
-    await loadTemplate("notebooklm_ai_overview");
+    // Load the user's full original 9-act (85 scenes) project by default!
+    await loadTemplate("lemon_cut_hiv_9acts");
     requestAnimationFrame(tick);
   }
 

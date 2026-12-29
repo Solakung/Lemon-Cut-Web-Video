@@ -86,20 +86,28 @@
             <div class="field">
               <label for="gen-style">สไตล์การเล่าเรื่อง</label>
               <select id="gen-style">
-                <option value="notebooklm" selected>NotebookLM Overview</option>
-                <option value="storytime">Lemon-Cut ตบมุก</option>
+                <option value="storytime" selected>Lemon-Cut ตบมุก (เข้ากับคลิปเดิม)</option>
+                <option value="notebooklm">NotebookLM Overview</option>
                 <option value="podcast">Deep-Dive Podcast</option>
               </select>
             </div>
             <div class="field">
-              <label for="gen-scenes">จำนวนฉากเป้าหมาย</label>
+              <label for="gen-scenes">จำนวนฉากที่จะสร้างเพิ่ม</label>
               <select id="gen-scenes">
-                <option value="5">สั้น (~40 วิ • 5 ฉาก)</option>
-                <option value="8" selected>กลาง (~1 นาที • 8 ฉาก)</option>
-                <option value="12">ยาว (~2 นาที • 12 ฉาก)</option>
-                <option value="16">เจาะลึก (~3 นาที • 16 ฉาก)</option>
+                <option value="8">ชุดเล็ก (~1 นาที • 8 ฉาก)</option>
+                <option value="16" selected>ชุดกลาง (~2–3 นาที • 16 ฉาก)</option>
+                <option value="25">ชุดใหญ่ (~4 นาที • 25 ฉาก)</option>
+                <option value="40">ชุดยาว (~6–7 นาที • 40 ฉาก)</option>
               </select>
             </div>
+          </div>
+
+          <div class="field">
+            <label for="gen-mode">วิธีเพิ่มฉากเข้าไทม์ไลน์</label>
+            <select id="gen-mode">
+              <option value="append" selected>ต่อท้ายคลิปเดิม (เก็บฉากเก่าทั้งหมดไว้ไม่หาย)</option>
+              <option value="replace">สร้างเป็นโปรเจกต์ใหม่ทั้งหมด</option>
+            </select>
           </div>
 
           <details class="advanced-box">
@@ -132,14 +140,19 @@
           </details>
 
           <button id="btn-generate-script" class="btn btn-primary" type="button">
-            สร้างบทพากย์ 2 โฮสต์ + จัดฉากอัตโนมัติ
+            สร้างบทพากย์ 2 โฮสต์ + ต่อเข้าไทม์ไลน์
           </button>
           <p id="gen-engine-info" class="muted-note"></p>
         </div>
 
         <div class="section-card">
           <div class="section-title">
-            <span>เทมเพลตพร้อมใช้งาน (คลิกเพื่อโหลด)</span>
+            <span>คลิปต้นฉบับ &amp; บันทึกโปรเจกต์</span>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-save-json" class="btn btn-sm" type="button">บันทึก .JSON</button>
+              <button id="btn-load-json" class="btn btn-sm" type="button">เปิด .JSON</button>
+              <input id="load-json-input" type="file" accept=".json" hidden />
+            </div>
           </div>
           <div id="template-list" class="template-list"></div>
         </div>
@@ -403,6 +416,7 @@
 
             <div class="transport-group">
               <span id="stage-scene-badge" class="muted-note">ฉาก #1</span>
+              <span id="target-30m-badge" class="scene-row-dur synced" title="ความยาวคลิปเทียบเป้าหมาย 30 นาที">00:00 / 30:00 นาที</span>
               <button id="btn-quick-sync" class="btn btn-teal btn-sm" type="button">ซิงก์เสียงพากย์จริง</button>
             </div>
           </div>

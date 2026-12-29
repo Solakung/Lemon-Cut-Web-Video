@@ -120,14 +120,14 @@ def get_catalog():
     sfx = sorted(p.stem for p in (ASSETS_DIR / "sfx").glob("*.wav"))
     templates = [
         {
-            "id": "notebooklm_ai_overview",
-            "title": "ตัวอย่าง NotebookLM Video Overview (5 ฉาก • เรนเดอร์เร็ว ~20 วิ)",
-            "theme": "notebooklm",
+            "id": "lemon_cut_hiv_9acts",
+            "title": "คลิปต้นฉบับของคุณ: Lemon-Cut 9 องก์ (85 ฉาก • อนามัยเจริญพันธุ์ & HIV)",
+            "theme": "storytime",
         },
         {
-            "id": "lemon_cut_hiv_9acts",
-            "title": "ต้นฉบับ Lemon-Cut 9 องก์ (85 ฉาก • อนามัยเจริญพันธุ์ & HIV)",
-            "theme": "storytime",
+            "id": "notebooklm_ai_overview",
+            "title": "ตัวอย่างสั้น NotebookLM Overview (5 ฉาก • ทดสอบเรนเดอร์เร็ว)",
+            "theme": "notebooklm",
         },
     ]
     return {
