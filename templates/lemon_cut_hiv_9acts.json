@@ -21,8 +21,8 @@
     }
   },
   "bgm": {
-    "track": "upbeat_indie",
-    "volume": 0.22,
+    "track": "auto_mood",
+    "volume": 0.34,
     "ducking": true
   },
   "sfxEnabled": true,

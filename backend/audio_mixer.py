@@ -252,7 +252,7 @@ def build_master_audio(
             cmd.extend(["-stream_loop", "-1", "-i", str(bgm_path)])
         bgm_idx = input_idx
         input_idx += 1
-        bgm_base_gain = bgm_vol * 0.65
+        bgm_base_gain = bgm_vol * 0.85
         filters.append(
             f"[{bgm_idx}:a]aresample=44100,aformat=channel_layouts=stereo,"
             f"atrim=0:{total_duration:.3f},asetpts=PTS-STARTPTS,"
@@ -262,7 +262,7 @@ def build_master_audio(
         if project.bgm.ducking:
             filters.append("[vo_clean]asplit=2[vo_main][vo_sc]")
             filters.append(
-                "[bgm_raw][vo_sc]sidechaincompress=threshold=0.025:ratio=6:attack=35:release=380:makeup=1[bgm_ducked]"
+                "[bgm_raw][vo_sc]sidechaincompress=threshold=0.03:ratio=3.5:attack=30:release=320:makeup=1[bgm_ducked]"
             )
             mix_inputs.extend(["[vo_main]", "[bgm_ducked]"])
         else:

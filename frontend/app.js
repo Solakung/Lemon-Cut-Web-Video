@@ -78,6 +78,7 @@
     audioCtx: null,
     mediaDest: null,
     audioWired: false,
+    currentBgmUrl: "",
   };
 
   state.bgmAudio.loop = true;
@@ -152,6 +153,7 @@
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
     state.activeAudioSceneIdx = -1;
+    state.currentBgmUrl = "";
   }
 
   function pickMoodBgmId(sc) {
@@ -176,17 +178,22 @@
     if (!state.playing || !entry || !state.project) return;
     const sc = entry.scene;
 
-    // 1. Background Music (with Auto-Mood dynamic switching!)
+    // 1. Background Music (with Auto-Mood dynamic switching & smooth Auto-Ducking!)
     const bgmUrl = getBgmUrl(state.project.bgm?.track, sc);
-    const baseVol = Number(state.project.bgm?.volume ?? 0.22);
-    const duckedVol = state.project.bgm?.ducking ? baseVol * 0.42 : baseVol;
+    const baseVol = Number(state.project.bgm?.volume ?? 0.34);
+    const duckedVol = state.project.bgm?.ducking ? baseVol * 0.55 : baseVol;
 
     if (bgmUrl && baseVol > 0.005) {
-      if (!state.bgmAudio.src.endsWith(bgmUrl)) {
+      if (state.currentBgmUrl !== bgmUrl) {
+        state.currentBgmUrl = bgmUrl;
         state.bgmAudio.src = bgmUrl;
+        state.bgmAudio.loop = true;
+        state.bgmAudio.volume = Math.max(0, Math.min(1, duckedVol));
+        state.bgmAudio.play().catch(() => {});
       }
       const speaking = (sc.audioUrl && !state.voAudio.paused) || ("speechSynthesis" in window && window.speechSynthesis.speaking);
-      state.bgmAudio.volume = Math.max(0, Math.min(1, speaking ? duckedVol : baseVol));
+      const targetVol = Math.max(0, Math.min(1, speaking ? duckedVol : baseVol));
+      state.bgmAudio.volume = Math.max(0, Math.min(1, state.bgmAudio.volume + (targetVol - state.bgmAudio.volume) * 0.16));
       if (state.bgmAudio.paused) {
         state.bgmAudio.play().catch(() => {});
       }

@@ -23,7 +23,7 @@
   },
   "bgm": {
     "track": "auto_mood",
-    "volume": 0.2,
+    "volume": 0.34,
     "ducking": true
   },
   "sfxEnabled": true,

@@ -38,6 +38,24 @@ def write_wav(path: Path, samples: list[float], sample_rate: int = 44100, channe
         wf.writeframes(pcm)
 
 
+def write_wav_stereo(path: Path, left: list[float], right: list[float], sr: int = 44100):
+    """Write normalized 2-channel 16-bit PCM stereo WAV."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    n = min(len(left), len(right))
+    peak = max((max(abs(left[i]), abs(right[i])) for i in range(n)), default=1.0)
+    scale = 0.82 / peak if peak > 1e-6 else 1.0
+    pcm = bytearray(n * 4)
+    for i in range(n):
+        lv = max(-1.0, min(1.0, left[i] * scale))
+        rv = max(-1.0, min(1.0, right[i] * scale))
+        struct.pack_into("<hh", pcm, i * 4, int(lv * 32767), int(rv * 32767))
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm)
+
+
 def extract_sprites_and_template():
     SPRITES_DIR.mkdir(parents=True, exist_ok=True)
     TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
@@ -314,9 +332,9 @@ def generate_sfx_pack():
     print(f"Generated SFX pack in {SFX_DIR}")
 
 
-def _synth_bgm_loop(path: Path, chords: list[list[float]], bpm: float, style: str):
-    """Synthesize a clean, warm, seamlessly loopable 8-bar instrumental BGM track."""
-    if path.exists():
+def _synth_bgm_loop(path: Path, chords: list[list[float]], bpm: float, style: str, force: bool = False):
+    """Synthesize a lush, warm, seamlessly loopable 4-bar stereo 44.1kHz instrumental BGM track."""
+    if path.exists() and not force:
         return
     sr = 44100
     beat_sec = 60.0 / bpm
@@ -324,99 +342,221 @@ def _synth_bgm_loop(path: Path, chords: list[list[float]], bpm: float, style: st
     total_bars = len(chords)
     total_sec = bar_sec * total_bars
     n = int(sr * total_sec)
-    out = [0.0] * n
-    rng = random.Random(101 if style == "lofi" else (202 if style == "upbeat" else 303))
+    left = [0.0] * n
+    right = [0.0] * n
+    seed_map = {"lofi": 101, "upbeat": 202, "calm": 303, "quiz": 404, "cyber": 505}
+    rng = random.Random(seed_map.get(style, 777))
 
-    # 1. Warm Electric Piano / Pad Chords
+    def add_stereo(idx: int, val: float, pan: float = 0.0):
+        # pan in [-1.0 (L), 1.0 (R)] using equal-power law
+        p = max(-1.0, min(1.0, pan))
+        theta = (p + 1.0) * (math.pi * 0.25)
+        left[idx] += val * math.cos(theta)
+        right[idx] += val * math.sin(theta)
+
+    # 1. Stereo Electric Piano / Warm Pad Chords
+    if style == "upbeat":
+        chord_hits = [(0.0, 0.9), (1.5, 0.65), (2.5, 0.75)]
+    elif style == "quiz":
+        chord_hits = [(0.0, 0.75), (1.0, 0.6), (2.0, 0.75), (3.0, 0.6)]
+    elif style == "cyber":
+        chord_hits = [(0.0, 1.0), (2.0, 0.7)]
+    elif style == "lofi":
+        chord_hits = [(0.0, 0.95), (2.5, 0.55)]
+    else:  # calm
+        chord_hits = [(0.0, 1.0)]
+
     for bar_idx, chord in enumerate(chords):
         bar_start = int(bar_idx * bar_sec * sr)
         bar_end = min(n, int((bar_idx + 1) * bar_sec * sr))
-        # Also add a gentle re-articulation on beat 3 for upbeat/lofi
-        hits = [0.0, 2.0] if style == "upbeat" else [0.0]
-        for h_beat in hits:
+
+        for h_beat, h_vel in chord_hits:
             h_start = bar_start + int(h_beat * beat_sec * sr)
-            h_len = int((2.0 if style == "upbeat" else 4.0) * beat_sec * sr)
+            dur_beats = 1.15 if style in ("upbeat", "quiz") else (2.1 if style == "cyber" else (2.5 if style == "lofi" else 4.0))
+            h_len = int(dur_beats * beat_sec * sr)
             h_end = min(bar_end, h_start + h_len)
+            atk = 0.018 if style in ("upbeat", "quiz") else (0.045 if style in ("lofi", "cyber") else 0.22)
+            dec_rate = 2.6 if style in ("upbeat", "quiz") else (1.0 if style == "cyber" else (0.85 if style == "lofi" else 0.42))
             for i in range(h_start, h_end):
                 t = (i - h_start) / sr
-                attack = min(1.0, t / (0.04 if style == "upbeat" else 0.14))
-                decay = math.exp(-t * (1.25 if style == "upbeat" else 0.55))
-                rel = min(1.0, (h_end - i) / (sr * 0.08))
-                env = attack * decay * rel
-                val = 0.0
+                attack = min(1.0, t / atk)
+                decay = math.exp(-t * dec_rate)
+                rel = min(1.0, (h_end - i) / (sr * 0.06))
+                env = attack * decay * rel * h_vel
                 for note_idx, freq in enumerate(chord):
-                    # Warm Rhodes-like tone (fundamental + gentle 2nd harmonic)
-                    detune = 1.0 + (note_idx - 1.5) * 0.0012
-                    val += math.sin(2 * math.pi * freq * detune * t) * 0.72
-                    val += math.sin(4 * math.pi * freq * t) * 0.14 * math.exp(-t * 2.5)
-                out[i] += (val / len(chord)) * env * 0.42
+                    pan = -0.45 + 0.9 * (note_idx / max(1, len(chord) - 1))
+                    det = 1.0 + (note_idx - 1.5) * 0.0018
+                    w = (
+                        math.sin(2.0 * math.pi * freq * det * t) * 0.68
+                        + math.sin(4.0 * math.pi * freq * det * t) * (0.20 if style in ("upbeat", "quiz") else 0.12) * math.exp(-t * 3.0)
+                        + math.sin(6.0 * math.pi * freq * t) * 0.06 * math.exp(-t * 5.0)
+                    )
+                    add_stereo(i, (w / len(chord)) * env * 0.56, pan)
 
-        # Soft sub bass on root note
+        # 2. Melodic Rhythmic Bassline (root + fifth/octave bounce)
         root_f = chord[0] / 2.0
-        for i in range(bar_start, bar_end):
-            t = (i - bar_start) / sr
-            env = min(1.0, t / 0.04) * math.exp(-t * 0.65) * min(1.0, (bar_end - i) / (sr * 0.06))
-            out[i] += math.sin(2 * math.pi * root_f * t) * env * 0.24
+        fifth_f = chord[2] / 2.0 if len(chord) > 2 else root_f * 1.498
+        oct_f = chord[0]
+        if style == "upbeat":
+            bass_pat = [(0.0, root_f, 0.85, 0.9), (1.0, root_f, 0.45, 0.5), (1.5, fifth_f, 0.65, 0.65), (2.0, root_f, 0.85, 0.85), (3.0, oct_f * 0.5, 0.6, 0.55), (3.5, fifth_f, 0.55, 0.65)]
+        elif style == "quiz":
+            bass_pat = [(0.0, root_f, 0.75, 0.9), (0.5, oct_f, 0.35, 0.5), (1.0, fifth_f, 0.7, 0.75), (2.0, root_f, 0.75, 0.9), (2.5, fifth_f, 0.4, 0.55), (3.0, oct_f, 0.7, 0.7)]
+        elif style == "cyber":
+            bass_pat = [(0.0, root_f, 0.45, 0.95), (0.5, root_f, 0.4, 0.65), (1.0, root_f, 0.45, 0.85), (1.5, root_f, 0.4, 0.6), (2.0, root_f, 0.45, 0.95), (2.5, fifth_f * 0.5 if fifth_f > 110 else fifth_f, 0.4, 0.65), (3.0, root_f, 0.45, 0.85), (3.5, root_f, 0.4, 0.7)]
+        elif style == "lofi":
+            bass_pat = [(0.0, root_f, 1.8, 0.9), (2.0, fifth_f, 0.85, 0.6), (3.0, root_f, 0.9, 0.72)]
+        else:  # calm
+            bass_pat = [(0.0, root_f, 2.8, 0.75), (2.5, fifth_f, 1.3, 0.55)]
 
-    # 2. Gentle Pluck Arpeggio / Melody
-    melody_steps = 8 if style == "upbeat" else 4
-    step_sec = bar_sec / melody_steps
-    for bar_idx, chord in enumerate(chords):
-        for step in range(melody_steps):
-            if style == "calm" and step % 2 == 1:
-                continue
-            if style == "lofi" and step == 2:
-                continue
-            note_f = chord[(step + bar_idx) % len(chord)] * 2.0
-            st = int((bar_idx * bar_sec + step * step_sec) * sr)
-            dur = int(min(step_sec * 1.4, 0.9) * sr)
-            for i in range(st, min(n, st + dur)):
+        for b_off, bf, b_len_beats, b_vel in bass_pat:
+            st = bar_start + int(b_off * beat_sec * sr)
+            ed = min(bar_end, st + int(b_len_beats * beat_sec * sr))
+            b_dec = 3.8 if style in ("quiz", "cyber") else (2.4 if style == "upbeat" else 1.2)
+            for i in range(st, ed):
                 t = (i - st) / sr
-                env = min(1.0, t / 0.012) * math.exp(-t * (5.2 if style == "upbeat" else 3.4))
-                out[i] += math.sin(2 * math.pi * note_f * t) * env * 0.11
+                env = min(1.0, t / 0.012) * math.exp(-t * b_dec) * min(1.0, (ed - i) / (sr * 0.03))
+                w = (math.sin(2.0 * math.pi * bf * t) * 0.82 + math.sin(4.0 * math.pi * bf * t) * 0.24) * env * 0.34 * b_vel
+                add_stereo(i, w, 0.0)
 
-    # 3. Soft Percussion Groove (for lofi & upbeat)
-    if style in ("lofi", "upbeat"):
-        total_beats = int(total_bars * 4)
-        for b in range(total_beats):
-            bt = int(b * beat_sec * sr)
-            # Soft kick on beats 0, 2 (and 2.5 for lofi)
-            if b % 4 in (0, 2):
-                klen = int(0.14 * sr)
+        # 3. Catchy Melodic Lead / Arpeggio Motif
+        if style == "upbeat":
+            steps = 8
+            pat = [0, 2, 3, 2, 1, 3, 2, 0]
+            oct_mul = 2.0
+            dec_m = 6.2
+            amp_m = 0.22
+        elif style == "quiz":
+            steps = 8
+            pat = [0, 1, 2, 3, 2, 1, 3, 2]
+            oct_mul = 2.0
+            dec_m = 7.8
+            amp_m = 0.23
+        elif style == "cyber":
+            steps = 8
+            pat = [0, 1, 2, 1, 3, 2, 1, 0]
+            oct_mul = 2.0
+            dec_m = 6.8
+            amp_m = 0.19
+        elif style == "lofi":
+            steps = 4
+            pat = [2, 3, None, 1]
+            oct_mul = 2.0
+            dec_m = 3.2
+            amp_m = 0.18
+        else:  # calm
+            steps = 4
+            pat = [0, 2, 3, 1]
+            oct_mul = 2.0
+            dec_m = 2.1
+            amp_m = 0.16
+
+        step_sec = bar_sec / steps
+        for s_idx, p_note in enumerate(pat):
+            if p_note is None:
+                continue
+            nf = chord[(p_note + bar_idx) % len(chord)] * oct_mul
+            if style in ("upbeat", "quiz") and s_idx in (3, 7) and bar_idx % 2 == 1:
+                nf *= 1.5 if p_note % 2 == 0 else 1.0
+            st = bar_start + int(s_idx * step_sec * sr)
+            ed = min(n, st + int(min(step_sec * 1.6, 0.95) * sr))
+            pan = 0.38 if s_idx % 2 == 0 else -0.38
+            for i in range(st, ed):
+                t = (i - st) / sr
+                env = min(1.0, t / 0.008) * math.exp(-t * dec_m)
+                if style in ("quiz", "upbeat"):
+                    # Marimba / bright pluck timbre
+                    w = (math.sin(2.0 * math.pi * nf * t) * 0.72 + math.sin(6.0 * math.pi * nf * t) * 0.18 * math.exp(-t * 14.0))
+                elif style == "cyber":
+                    # Crisp investigative synth pluck
+                    w = (math.sin(2.0 * math.pi * nf * t) * 0.6 + math.sin(4.0 * math.pi * nf * t) * 0.28 * math.exp(-t * 8.0))
+                else:
+                    # Warm bell / harp
+                    w = (math.sin(2.0 * math.pi * nf * t) * 0.8 + math.sin(4.0 * math.pi * nf * t) * 0.15 * math.exp(-t * 5.0))
+                add_stereo(i, w * env * amp_m, pan)
+
+    # 4. Studio Drum Groove (kick + snare/clap + 8th hi-hat/shaker)
+    if style in ("upbeat", "lofi", "quiz", "cyber"):
+        total_eighths = total_bars * 8
+        eighth_sec = beat_sec * 0.5
+        for e in range(total_eighths):
+            beat_pos = (e % 8) * 0.5
+            swing_off = (0.045 * eighth_sec) if (style == "lofi" and e % 2 == 1) else 0.0
+            et = int((e * eighth_sec + swing_off) * sr)
+
+            # Kick drum
+            do_kick = (
+                (style == "upbeat" and beat_pos in (0.0, 1.5, 2.0))
+                or (style == "quiz" and beat_pos in (0.0, 1.0, 2.0, 3.0))
+                or (style == "cyber" and beat_pos in (0.0, 1.5, 2.5))
+                or (style == "lofi" and beat_pos in (0.0, 2.5))
+            )
+            if do_kick:
+                klen = int(0.16 * sr)
                 phase = 0.0
-                for i in range(bt, min(n, bt + klen)):
-                    t = (i - bt) / sr
-                    f = 110.0 * ((44.0 / 110.0) ** min(1.0, t / 0.09))
-                    phase += 2 * math.pi * f / sr
-                    out[i] += math.sin(phase) * math.exp(-t * 24.0) * 0.20
-            # Soft brush shaker on off-beats
-            if b % 2 == 1:
-                slen = int(0.06 * sr)
-                prev = 0.0
-                for i in range(bt, min(n, bt + slen)):
-                    t = (i - bt) / sr
+                k_amp = 0.34 if style in ("upbeat", "quiz") else 0.28
+                for i in range(et, min(n, et + klen)):
+                    t = (i - et) / sr
+                    f = 125.0 * ((44.0 / 125.0) ** min(1.0, t / 0.085))
+                    phase += 2.0 * math.pi * f / sr
+                    kv = (math.sin(phase) * 0.88 + math.sin(phase * 2.0) * 0.12) * math.exp(-t * 21.0) * k_amp
+                    add_stereo(i, kv, 0.0)
+
+            # Snare / Clap on beats 2 & 4 (beat_pos 1.0 & 3.0)
+            do_snare = (
+                (style in ("upbeat", "lofi", "quiz") and beat_pos in (1.0, 3.0))
+                or (style == "cyber" and beat_pos in (1.0, 3.0))
+            )
+            if do_snare:
+                slen = int(0.14 * sr)
+                prev_ns = 0.0
+                lp_ns = 0.0
+                s_amp = 0.19 if style in ("upbeat", "quiz") else (0.14 if style == "cyber" else 0.12)
+                for i in range(et, min(n, et + slen)):
+                    t = (i - et) / sr
                     ns = rng.uniform(-1.0, 1.0)
-                    hp = ns - prev * 0.75
-                    prev = ns
-                    out[i] += hp * math.exp(-t * 45.0) * 0.055
+                    hp = ns - prev_ns * 0.65
+                    prev_ns = ns
+                    lp_ns += 0.45 * (hp - lp_ns)
+                    body = math.sin(2.0 * math.pi * 185.0 * t) * math.exp(-t * 32.0) * 0.55
+                    snap = lp_ns * math.exp(-t * 22.0) * 0.9
+                    add_stereo(i, (body + snap) * s_amp, 0.06)
 
-    # Gentle low-pass warmth filter + smooth loop crossfade at ends
-    lp = 0.0
-    alpha = 0.32 if style == "lofi" else (0.52 if style == "upbeat" else 0.28)
+            # Crisp 8th-note Hi-hat / Shaker
+            hlen = int(0.055 * sr)
+            prev_h = 0.0
+            is_accent = (e % 2 == 1)
+            h_amp = (0.095 if is_accent else 0.055) if style in ("upbeat", "quiz") else (0.07 if is_accent else 0.04)
+            h_pan = 0.25 if e % 2 == 0 else -0.25
+            for i in range(et, min(n, et + hlen)):
+                t = (i - et) / sr
+                ns = rng.uniform(-1.0, 1.0)
+                hp = ns - prev_h * 0.86
+                prev_h = ns
+                add_stereo(i, hp * math.exp(-t * (58.0 if style in ("quiz", "upbeat") else 46.0)) * h_amp, h_pan)
+
+    # 5. Gentle stereo low-pass warmth filter + smooth loop join fade
+    alpha_map = {"lofi": 0.36, "upbeat": 0.64, "quiz": 0.68, "cyber": 0.52, "calm": 0.34}
+    alpha = alpha_map.get(style, 0.52)
+    lp_l = 0.0
+    lp_r = 0.0
     for i in range(n):
-        lp += alpha * (out[i] - lp)
-        out[i] = lp
+        lp_l += alpha * (left[i] - lp_l)
+        lp_r += alpha * (right[i] - lp_r)
+        left[i] = lp_l
+        right[i] = lp_r
 
-    fade_n = int(0.06 * sr)
+    fade_n = int(0.04 * sr)
     for i in range(fade_n):
         g = i / fade_n
-        out[i] *= g
-        out[n - 1 - i] *= g
+        left[i] *= g
+        right[i] *= g
+        left[n - 1 - i] *= g
+        right[n - 1 - i] *= g
 
-    write_wav(path, out, sr)
+    write_wav_stereo(path, left, right, sr)
 
 
-def generate_bgm_pack():
+def generate_bgm_pack(force: bool = False):
     BGM_DIR.mkdir(parents=True, exist_ok=True)
     # 1. Warm Lo-Fi Study (NotebookLM podcast vibe — Cmaj7 - Am7 - Fmaj7 - G6)
     _synth_bgm_loop(
@@ -429,6 +569,7 @@ def generate_bgm_pack():
         ],
         bpm=84.0,
         style="lofi",
+        force=force,
     )
     # 2. Upbeat Indie Explainer (Lemon-Cut energetic vibe — Fmaj7 - G - Em7 - Am7)
     _synth_bgm_loop(
@@ -436,13 +577,14 @@ def generate_bgm_pack():
         chords=[
             [174.61, 220.00, 261.63, 329.63],  # Fmaj7
             [196.00, 246.94, 293.66, 392.00],  # G
-            [164.81, 196.00, 246.94, 293.66],  # Em7
+            [164.81, 196.00, 246.94, 329.63],  # Em7
             [220.00, 261.63, 329.63, 392.00],  # Am7
         ],
-        bpm=108.0,
+        bpm=112.0,
         style="upbeat",
+        force=force,
     )
-    # 3. Calm Documentary / Explainer (Dmaj9 - Bm7 - Gmaj7 - A6)
+    # 3. Calm Documentary / Explainer (Dmaj7 - Bm7 - Gmaj7 - A6)
     _synth_bgm_loop(
         BGM_DIR / "calm_explainer.wav",
         chords=[
@@ -451,8 +593,9 @@ def generate_bgm_pack():
             [196.00, 246.94, 293.66, 369.99],  # Gmaj7
             [220.00, 277.18, 329.63, 369.99],  # A6
         ],
-        bpm=74.0,
+        bpm=76.0,
         style="calm",
+        force=force,
     )
     # 4. Quiz Game Show (Energetic Funky Major — Gmaj7 - A7 - F#m7 - Bm7)
     _synth_bgm_loop(
@@ -463,8 +606,9 @@ def generate_bgm_pack():
             [185.00, 220.00, 277.18, 329.63],  # F#m7
             [246.94, 293.66, 369.99, 440.00],  # Bm7
         ],
-        bpm=122.0,
-        style="upbeat",
+        bpm=124.0,
+        style="quiz",
+        force=force,
     )
     # 5. Cyber / Red-Flag Tension (Sleek Minor Investigative Pulse — Am7 - Fmaj7 - Dm7 - E7)
     _synth_bgm_loop(
@@ -475,10 +619,11 @@ def generate_bgm_pack():
             [146.83, 174.61, 220.00, 261.63],  # Dm7
             [164.81, 207.65, 246.94, 293.66],  # E7
         ],
-        bpm=94.0,
-        style="lofi",
+        bpm=96.0,
+        style="cyber",
+        force=force,
     )
-    print(f"Generated BGM pack in {BGM_DIR}")
+    print(f"Generated stereo studio BGM pack in {BGM_DIR}")
 
 
 def create_notebooklm_demo_template():
