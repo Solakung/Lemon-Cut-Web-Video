@@ -87,6 +87,38 @@
     return lines.slice(0, maxLines);
   }
 
+  function wrapThaiTextFull(ctx, text, maxWidth) {
+    if (!text) return [];
+    const tokens = segmentText(String(text).trim());
+    const lines = [];
+    let current = "";
+
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      const test = current + tok;
+      if (ctx.measureText(test).width > maxWidth && current.trim()) {
+        lines.push(current.trim());
+        current = tok.trimStart();
+      } else {
+        current = test;
+      }
+    }
+    if (current.trim()) lines.push(current.trim());
+    return lines;
+  }
+
+  function fitSingleLineFont(ctx, text, maxWidth, weight, maxPx, minPx, family) {
+    const clean = String(text || "");
+    let size = Math.max(minPx, Math.round(maxPx));
+    while (size > minPx) {
+      ctx.font = `${weight} ${size}px ${family}`;
+      if (ctx.measureText(clean).width <= maxWidth) break;
+      size -= 1;
+    }
+    ctx.font = `${weight} ${size}px ${family}`;
+    return { fontSize: size, width: ctx.measureText(clean).width };
+  }
+
   function createAssetCache() {
     const map = new Map();
 
@@ -536,14 +568,16 @@
       ctx.font = `800 ${Math.round(20 * unit)}px ${FONT_DISPLAY}`;
       ctx.fillText(pillText, w - padX - pw / 2 - 10 * unit, headerY + headerH / 2 + 1);
     } else if (sc.keyStat) {
+      const ksMaxW = isPortrait ? w * 0.42 : 280 * unit;
+      const ksFit = fitSingleLineFont(ctx, sc.keyStat, ksMaxW - 24 * unit, 800, Math.round(20 * unit), Math.round(13 * unit), FONT_DISPLAY);
+      const pw = Math.max(150 * unit, ksFit.width + 32 * unit);
       ctx.fillStyle = "#0F172A";
-      const pw = 160 * unit;
       drawRoundedRect(ctx, w - padX - pw - 10 * unit, headerY + 7 * unit, pw, headerH - 14 * unit, 10 * unit);
       ctx.fill();
       ctx.fillStyle = "#FFE135";
       ctx.textAlign = "center";
-      ctx.font = `800 ${Math.round(20 * unit)}px ${FONT_DISPLAY}`;
-      ctx.fillText(sc.keyStat.slice(0, 14), w - padX - pw / 2 - 10 * unit, headerY + headerH / 2 + 1);
+      ctx.textBaseline = "middle";
+      ctx.fillText(sc.keyStat, w - padX - pw / 2 - 10 * unit, headerY + headerH / 2 + 1);
     }
     ctx.restore();
 
@@ -568,11 +602,17 @@
     ctx.save();
     ctx.translate(0, (1 - enterSpring) * 20);
 
-    // Main Question/Answer Board
-    const titleFont = Math.round((isPortrait ? 32 : 34) * unit);
+    // Main Question/Answer Board (shrink smoothly if needed so zero text is truncated)
+    let titleFont = Math.round((isPortrait ? 32 : 34) * unit);
+    const minTitleFont = Math.round((isPortrait ? 20 : 21) * unit);
     ctx.font = `800 ${titleFont}px ${FONT_DISPLAY}`;
-    const qLines = wrapThaiText(ctx, sc.title || sc.popText, cardW - 44 * unit, 2);
-    const boardH = Math.max(106 * unit, qLines.length * titleFont * 1.3 + 44 * unit);
+    let qLines = wrapThaiTextFull(ctx, sc.title || sc.popText, cardW - 44 * unit);
+    while (qLines.length > 2 && titleFont > minTitleFont) {
+      titleFont -= 1;
+      ctx.font = `800 ${titleFont}px ${FONT_DISPLAY}`;
+      qLines = wrapThaiTextFull(ctx, sc.title || sc.popText, cardW - 44 * unit);
+    }
+    const boardH = Math.max(104 * unit, qLines.length * titleFont * 1.3 + 40 * unit);
 
     ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
     ctx.strokeStyle = isAnswer ? "#2DD4BF" : "#FFE135";
@@ -585,12 +625,11 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     qLines.forEach((ln, idx) => {
-      ctx.fillText(ln, cardX + 24 * unit, stageY + 22 * unit + idx * (titleFont * 1.28));
+      ctx.fillText(ln, cardX + 24 * unit, stageY + 20 * unit + idx * (titleFont * 1.28));
     });
 
-    // Choice / Explanation Cards
+    // Choice / Explanation Cards (zero truncation)
     let optY = stageY + boardH + 16 * unit;
-    const optFont = Math.round((isPortrait ? 23 : 22) * unit);
     (sc.bullets || []).slice(0, 2).forEach((b, idx) => {
       const reveal = easeOutBack(clamp01((localT - 0.12 - idx * 0.22) / 0.32));
       if (reveal <= 0.01) return;
@@ -598,9 +637,16 @@
       ctx.globalAlpha = clamp01(reveal);
       ctx.translate((1 - reveal) * -22, 0);
 
+      let optFont = Math.round((isPortrait ? 23 : 22) * unit);
+      const minOptFont = Math.round((isPortrait ? 16 : 15) * unit);
       ctx.font = `700 ${optFont}px ${FONT_BODY}`;
-      const bLines = wrapThaiText(ctx, b, cardW - 76 * unit, 2);
-      const oh = Math.max(66 * unit, bLines.length * (optFont * 1.35) + 26 * unit);
+      let bLines = wrapThaiTextFull(ctx, b, cardW - 76 * unit);
+      while (bLines.length > 2 && optFont > minOptFont) {
+        optFont -= 1;
+        ctx.font = `700 ${optFont}px ${FONT_BODY}`;
+        bLines = wrapThaiTextFull(ctx, b, cardW - 76 * unit);
+      }
+      const oh = Math.max(64 * unit, bLines.length * (optFont * 1.34) + 26 * unit);
 
       ctx.fillStyle = isAnswer ? "rgba(16, 185, 129, 0.16)" : "rgba(255, 255, 255, 0.08)";
       ctx.strokeStyle = isAnswer ? "#2DD4BF" : "rgba(255, 225, 53, 0.45)";
@@ -624,7 +670,7 @@
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       bLines.forEach((ln, li) => {
-        ctx.fillText(ln, cardX + 64 * unit, optY + 14 * unit + li * (optFont * 1.34));
+        ctx.fillText(ln, cardX + 64 * unit, optY + 13 * unit + li * (optFont * 1.32));
       });
       ctx.restore();
       optY += oh + 12 * unit;
@@ -735,15 +781,14 @@
     ctx.fill();
 
     ctx.fillStyle = "#F8FAFC";
-    ctx.font = `700 ${Math.round(18 * unit)}px ${FONT_DISPLAY}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    const hdrClean = wrapThaiText(ctx, sc.title || "แชทเตือนภัยออนไลน์", phoneW - 76 * unit, 1)[0] || "แชทเตือนภัย";
-    ctx.fillText(hdrClean, phoneX + 48 * unit, phoneY + 35 * unit);
+    const hdrText = sc.title || "แชทเตือนภัยออนไลน์";
+    fitSingleLineFont(ctx, hdrText, phoneW - 76 * unit, 700, Math.round(18 * unit), Math.round(12 * unit), FONT_DISPLAY);
+    ctx.fillText(hdrText, phoneX + 48 * unit, phoneY + 35 * unit);
 
-    // Popping Chat Bubbles from bullets!
-    let msgY = phoneY + 74 * unit;
-    const msgFont = Math.round(19 * unit);
+    // Popping Chat Bubbles from bullets! (zero truncation)
+    let msgY = phoneY + 72 * unit;
     const msgs = [
       ...(sc.bullets || []),
       sc.keyStat ? `🛡 จำให้แม่น: ${sc.keyStat}` : "🛡 แคปหลักฐาน • บล็อก • แจ้งผู้ใหญ่ / 1441",
@@ -753,10 +798,17 @@
       const mSpring = easeOutBack(clamp01((localT - 0.15 - mIdx * 0.45) / 0.32));
       if (mSpring <= 0.01) return;
       const isRight = mIdx === msgs.length - 1;
-      const maxBW = phoneW - 64 * unit;
+      const maxBW = phoneW - 56 * unit;
+      let msgFont = Math.round(18 * unit);
+      const minMsgFont = Math.round(13.5 * unit);
       ctx.font = `600 ${msgFont}px ${FONT_BODY}`;
-      const mLines = wrapThaiText(ctx, msg, maxBW - 28 * unit, 2);
-      const bh = Math.max(48 * unit, mLines.length * (msgFont * 1.35) + 22 * unit);
+      let mLines = wrapThaiTextFull(ctx, msg, maxBW - 28 * unit);
+      while (mLines.length > 2 && msgFont > minMsgFont) {
+        msgFont -= 1;
+        ctx.font = `600 ${msgFont}px ${FONT_BODY}`;
+        mLines = wrapThaiTextFull(ctx, msg, maxBW - 28 * unit);
+      }
+      const bh = Math.max(46 * unit, mLines.length * (msgFont * 1.32) + 20 * unit);
       const bw = Math.min(maxBW, Math.max(180 * unit, Math.max(...mLines.map((l) => ctx.measureText(l).width)) + 34 * unit));
       const bx = isRight ? phoneX + phoneW - bw - 18 * unit : phoneX + 18 * unit;
 
@@ -774,10 +826,10 @@
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       mLines.forEach((ln, li) => {
-        ctx.fillText(ln, bx + 14 * unit, msgY + 11 * unit + li * (msgFont * 1.32));
+        ctx.fillText(ln, bx + 14 * unit, msgY + 10 * unit + li * (msgFont * 1.3));
       });
       ctx.restore();
-      msgY += bh + 12 * unit;
+      msgY += bh + 10 * unit;
     });
 
     // Bottom Smartphone Action Bar (Block & Report 1441)
@@ -952,22 +1004,18 @@
         ctx.restore();
       }
 
-      const statStr = (sc.keyStat || sc.popText || "KEY DATA").slice(0, 16);
-      let statFont = Math.round(Math.min(w, h) * 0.095);
-      ctx.font = `800 ${statFont}px ${FONT_DISPLAY}`;
-      const maxInnerW = radius * 1.52;
-      while (ctx.measureText(statStr).width > maxInnerW && statFont > 14) {
-        statFont -= 2;
-        ctx.font = `800 ${statFont}px ${FONT_DISPLAY}`;
-      }
+      const statStr = sc.keyStat || sc.popText || "KEY DATA";
+      const maxInnerW = radius * 1.56;
+      fitSingleLineFont(ctx, statStr, maxInnerW, 800, Math.round(Math.min(w, h) * 0.095), 14, FONT_DISPLAY);
       ctx.fillStyle = "#F8FAFC";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(statStr, cx, cy);
 
+      const statTitle = sc.title || "";
+      fitSingleLineFont(ctx, statTitle, w - 44, 600, Math.round(Math.min(w, h) * 0.052), 13, FONT_BODY);
       ctx.fillStyle = "#94A3B8";
-      ctx.font = `600 ${Math.round(Math.min(w, h) * 0.052)}px ${FONT_BODY}`;
-      ctx.fillText((sc.title || "").slice(0, 32), cx, y + h * 0.84);
+      ctx.fillText(statTitle, cx, y + h * 0.84);
       ctx.restore();
       return;
     }
@@ -1080,8 +1128,39 @@
     ctx.font = `700 ${fontSize}px ${FONT_BODY}`;
     const boxX = isPortrait ? w * 0.055 : w * 0.052;
     const boxW = w - boxX * 2;
-    const maxTextW = boxW - 48;
-    const lines = wrapThaiText(ctx, sc.dialogue, maxTextW, isPortrait ? 3 : 2);
+    const maxTextW = boxW - 52;
+
+    // Wrap the FULL dialogue with zero truncation, then page automatically!
+    const allLines = wrapThaiTextFull(ctx, sc.dialogue, maxTextW);
+    const linesPerPage = isPortrait ? 3 : 2;
+    const allLineTokens = allLines.map((ln) => segmentText(ln));
+    const totalTokens = allLineTokens.reduce((sum, arr) => sum + arr.length, 0) || 1;
+    const litTokens = Math.floor(totalTokens * clamp01(progress * 1.04));
+
+    const numPages = Math.max(1, Math.ceil(allLines.length / linesPerPage));
+    let activePageIdx = 0;
+    let pageStartTokens = 0;
+    if (numPages > 1) {
+      const targetTok = Math.min(totalTokens - 1, Math.max(0, litTokens));
+      let running = 0;
+      for (let p = 0; p < numPages; p++) {
+        const startLine = p * linesPerPage;
+        const endLine = Math.min(allLines.length, startLine + linesPerPage);
+        let pageTokCount = 0;
+        for (let li = startLine; li < endLine; li++) pageTokCount += allLineTokens[li].length;
+        if (targetTok < running + pageTokCount || p === numPages - 1) {
+          activePageIdx = p;
+          pageStartTokens = running;
+          break;
+        }
+        running += pageTokCount;
+      }
+    }
+
+    const startLineIdx = activePageIdx * linesPerPage;
+    const lines = allLines.slice(startLineIdx, startLineIdx + linesPerPage);
+    const lineTokens = allLineTokens.slice(startLineIdx, startLineIdx + linesPerPage);
+
     const boxH = Math.max(isPortrait ? h * 0.115 : h * 0.125, lines.length * (fontSize * 1.38) + 34);
     const boxY = h - boxH - (isPortrait ? 34 : 22);
 
@@ -1092,7 +1171,8 @@
     ctx.fill();
     ctx.stroke();
 
-    const badgeText = sc.speakerName || activeHost.name || "Host";
+    const baseName = sc.speakerName || activeHost.name || "Host";
+    const badgeText = numPages > 1 ? `${baseName} • ${activePageIdx + 1}/${numPages}` : baseName;
     const badgeFont = Math.round(isPortrait ? w * 0.025 : h * 0.020);
     ctx.font = `700 ${badgeFont}px ${FONT_DISPLAY}`;
     const bw = ctx.measureText(badgeText).width + 26;
@@ -1106,10 +1186,7 @@
 
     ctx.font = `700 ${fontSize}px ${FONT_BODY}`;
     ctx.textBaseline = "middle";
-    const lineTokens = lines.map((ln) => segmentText(ln));
-    const totalTokens = lineTokens.reduce((sum, arr) => sum + arr.length, 0) || 1;
-    const litTokens = Math.floor(totalTokens * clamp01(progress * 1.08));
-    let seenTokens = 0;
+    let seenTokens = pageStartTokens;
 
     lines.forEach((ln, idx) => {
       const y = boxY + (boxH / (lines.length + 1)) * (idx + 1) + 3;
@@ -1173,9 +1250,10 @@
     const pillH = Math.round(refSize * 0.054);
 
     ctx.save();
-    ctx.font = `700 ${Math.round(refSize * 0.026)}px ${FONT_DISPLAY}`;
     const chapterText = sc.chapter || `บทที่ ${sc.act || 1}`;
-    const chapW = Math.min(w * 0.65, ctx.measureText(chapterText).width + 40);
+    const chapMaxW = w * 0.65 - 40;
+    const chapFit = fitSingleLineFont(ctx, chapterText, chapMaxW, 700, Math.round(refSize * 0.026), Math.round(refSize * 0.017), FONT_DISPLAY);
+    const chapW = Math.min(w * 0.65, chapFit.width + 44);
     ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
     ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
     ctx.lineWidth = 1.5;
@@ -1191,7 +1269,7 @@
     ctx.fillStyle = "#F1F5F9";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(chapterText.slice(0, 28), padX + 28, topY + pillH / 2 + 1);
+    ctx.fillText(chapterText, padX + 28, topY + pillH / 2 + 1);
 
     ctx.textAlign = "right";
     ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
@@ -1538,11 +1616,31 @@
       ctx.restore();
     }
 
-    // Hand-drawn Crayon Notebook Info Card with spring entrance + bullet reveal
-    const cardW = isPortrait ? w * 0.88 : 476 * unit;
-    const cardH = (isPortrait ? 182 : 162) * unit;
-    const cardX = isPortrait ? (w - cardW) / 2 : panelCenterX - cardW / 2;
-    const cardY = isPortrait ? h * 0.56 : h * 0.48;
+    // Hand-drawn Crayon Notebook Info Card with spring entrance + zero-truncation multi-line bullets
+    const cardW = isPortrait ? w * 0.88 : 520 * unit;
+    const cardX = isPortrait
+      ? (w - cardW) / 2
+      : Math.min(w - cardW - 22 * unit, Math.max(22 * unit, panelCenterX - cardW / 2));
+
+    const rawBullets = (sc.bullets || []).slice(0, 2);
+    const bMaxW = cardW - 42 * unit;
+    let bFont = Math.round(19 * unit);
+    const minBFont = Math.round(14.5 * unit);
+    let wrappedBullets = [];
+    while (bFont >= minBFont) {
+      ctx.font = `700 ${bFont}px ${FONT_BODY}`;
+      wrappedBullets = rawBullets.map((b) => wrapThaiTextFull(ctx, `• ${b}`, bMaxW));
+      const allFitTwo = wrappedBullets.every((ls) => ls.length <= 2);
+      if (allFitTwo || bFont === minBFont) break;
+      bFont -= 1;
+    }
+    const lineH = bFont * 1.32;
+    const bulletGap = 10 * unit;
+    const totalLines = wrappedBullets.reduce((sum, ls) => sum + ls.length, 0);
+    const bodyH = totalLines * lineH + Math.max(0, wrappedBullets.length - 1) * bulletGap;
+    const cardH = Math.max(156 * unit, 64 * unit + bodyH + 18 * unit);
+    const subReserve = project.subtitlesEnabled ? (isPortrait ? h * 0.16 : h * 0.18) : 34 * unit;
+    const cardY = Math.min(isPortrait ? h * 0.55 : h * 0.47, h - subReserve - cardH - 10 * unit);
 
     ctx.save();
     ctx.translate(cardX + cardW / 2, cardY + cardH / 2);
@@ -1561,26 +1659,32 @@
     ctx.stroke();
 
     ctx.fillStyle = isSidekick ? "#2DD4BF" : "#FFE135";
-    drawRoundedRect(ctx, cardX + 12 * unit, cardY + 10 * unit, cardW - 24 * unit, 38 * unit, 10 * unit);
+    drawRoundedRect(ctx, cardX + 12 * unit, cardY + 10 * unit, cardW - 24 * unit, 40 * unit, 10 * unit);
     ctx.fill();
     ctx.lineWidth = 2.5 * unit;
     ctx.stroke();
 
+    const fullCardTitle = sc.title || sc.chapter || "";
     ctx.fillStyle = "#0f172a";
-    ctx.font = `800 ${Math.round(21 * unit)}px ${FONT_DISPLAY}`;
+    fitSingleLineFont(ctx, fullCardTitle, cardW - 44 * unit, 800, Math.round(21 * unit), Math.round(13.5 * unit), FONT_DISPLAY);
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText((sc.title || sc.chapter || "").slice(0, 36), cardX + 24 * unit, cardY + 29 * unit);
+    ctx.fillText(fullCardTitle, cardX + 22 * unit, cardY + 30 * unit);
 
     ctx.fillStyle = "#1e293b";
-    ctx.font = `700 ${Math.round(20 * unit)}px ${FONT_BODY}`;
-    (sc.bullets || []).slice(0, 2).forEach((b, i) => {
+    ctx.font = `700 ${bFont}px ${FONT_BODY}`;
+    ctx.textBaseline = "top";
+    let by = cardY + 64 * unit;
+    wrappedBullets.forEach((bLines, i) => {
       const bAlpha = easeOutCubic(clamp01((progress - (0.05 + i * 0.18)) / 0.14));
       ctx.save();
-      ctx.globalAlpha = Math.max(0.22, bAlpha);
-      const wrapped = wrapThaiText(ctx, `• ${b}`, cardW - 40 * unit, 1)[0] || "";
-      ctx.fillText(wrapped, cardX + 22 * unit, cardY + (80 + i * 40) * unit);
+      ctx.globalAlpha = Math.max(0.24, bAlpha);
+      bLines.forEach((ln) => {
+        ctx.fillText(ln, cardX + 21 * unit, by);
+        by += lineH;
+      });
       ctx.restore();
+      by += bulletGap;
     });
     ctx.restore();
 
@@ -1613,24 +1717,38 @@
     ctx.fillText(pillLabel, 44 * unit, 46 * unit);
     ctx.restore();
 
-    // 8. Kinetic Pop-up Comic Badge
+    // 8. Kinetic Pop-up Comic Badge (auto-fit width & font — zero .slice() truncation!)
     if (sc.popText) {
       const popScale = easeOutBack(clamp01(localT / 0.28));
+      const popMaxTextW = isPortrait ? w * 0.80 : w * 0.44;
+      const popFit = fitSingleLineFont(
+        ctx,
+        sc.popText,
+        popMaxTextW,
+        800,
+        Math.round(23 * unit),
+        Math.round(14 * unit),
+        FONT_DISPLAY
+      );
+      const popBoxW = Math.max(220 * unit, Math.min(isPortrait ? w * 0.88 : w * 0.48, popFit.width + 46 * unit));
+      const popBoxH = 56 * unit;
+      const popCX = isPortrait ? w * 0.5 : w - 26 * unit - popBoxW / 2;
+      const popCY = isPortrait ? h * 0.115 : 64 * unit;
       ctx.save();
-      ctx.translate(isPortrait ? w * 0.5 : w - 205 * unit, isPortrait ? h * 0.115 : 64 * unit);
+      ctx.translate(popCX, popCY);
       ctx.scale(popScale, popScale);
       ctx.rotate(-0.04);
       ctx.fillStyle = sc.mood === "sketch_bw" ? "#ef4444" : "#ffe135";
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 5 * unit;
-      drawRoundedRect(ctx, -165 * unit, -28 * unit, 330 * unit, 56 * unit, 14 * unit);
+      drawRoundedRect(ctx, -popBoxW / 2, -popBoxH / 2, popBoxW, popBoxH, 14 * unit);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = sc.mood === "sketch_bw" ? "#ffffff" : "#0f172a";
-      ctx.font = `800 ${Math.round(23 * unit)}px ${FONT_DISPLAY}`;
+      ctx.font = `800 ${popFit.fontSize}px ${FONT_DISPLAY}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(sc.popText.slice(0, 22), 0, 2 * unit);
+      ctx.fillText(sc.popText, 0, 2 * unit);
       ctx.restore();
     }
 
