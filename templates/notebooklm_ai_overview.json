@@ -1,0 +1,147 @@
+{
+  "title": "AI ในห้องเรียนยุคใหม่: จากเครื่องมือช่วยจำ สู่คู่คิดการเรียนรู้",
+  "subtitle": "NotebookLM-Style Video Overview • สรุปครบเข้าใจง่ายใน 45 วินาที",
+  "theme": "notebooklm",
+  "hosts": {
+    "host_a": {
+      "name": "พี่นัท",
+      "role": "Host A • สรุปประเด็น",
+      "voice": "th-TH-NiwatNeural",
+      "rate": "+4%",
+      "pitch": "+0Hz",
+      "color": "#F59E0B"
+    },
+    "host_b": {
+      "name": "น้องพลอย",
+      "role": "Host B • เจาะลึก & ถามแทนคนดู",
+      "voice": "th-TH-PremwadeeNeural",
+      "rate": "+4%",
+      "pitch": "+0Hz",
+      "color": "#14B8A6"
+    }
+  },
+  "bgm": {
+    "track": "lofi_study",
+    "volume": 0.24,
+    "ducking": true
+  },
+  "sfxEnabled": true,
+  "subtitlesEnabled": true,
+  "scenes": [
+    {
+      "id": "scene_001",
+      "act": 1,
+      "chapter": "บทนำ • ภาพรวม",
+      "speaker": "host_a",
+      "speakerName": "พี่นัท",
+      "dialogue": "เคยสงสัยไหมครับว่า ทำไมเดี๋ยวนี้แค่โยนเอกสารยาวเป็นสิบหน้าให้ AI มันถึงสรุปออกมาเป็นวิดีโอพร้อมเสียงพากย์ได้ในไม่กี่นาที?",
+      "title": "เอกสารยาว → วิดีโอสรุปอัตโนมัติ",
+      "bullets": [
+        "สกัดแก่นความรู้จาก PDF และบันทึกการเรียน",
+        "เปลี่ยนข้อความยาวให้เป็นบทสนทนา 2 คนที่ฟังเพลิน"
+      ],
+      "popText": "VIDEO OVERVIEW",
+      "keyStat": "10x เร็วขึ้น",
+      "mood": "cheeky",
+      "cam": "bounce",
+      "fx": "whoosh",
+      "prop": "prop_school_star",
+      "bg": "#111827",
+      "bg2": "#1F2937",
+      "layout": "hero",
+      "duration": 6.5
+    },
+    {
+      "id": "scene_002",
+      "act": 1,
+      "chapter": "จุดเด่นที่ 1 • บทสนทนา",
+      "speaker": "host_b",
+      "speakerName": "น้องพลอย",
+      "dialogue": "จริงค่ะพี่นัท! เพราะสมองคนเราจำเรื่องที่เล่าแบบถามตอบได้ดีกว่าการนั่งอ่านตัวหนังสือยาว ๆ ติดกันหลายหน้าเยอะเลย",
+      "title": "ทำไมรูปแบบ 2 โฮสต์ถึงจำง่ายกว่า?",
+      "bullets": [
+        "โฮสต์หลักปูภาพรวมและจัดโครงสร้างเนื้อหา",
+        "โฮสต์ร่วมตั้งคำถามแทนผู้ฟังและสรุปประเด็นสำคัญ"
+      ],
+      "popText": "2-HOST FORMAT",
+      "keyStat": "+65% การจดจำ",
+      "mood": "sparkle",
+      "cam": "still",
+      "fx": "pop",
+      "prop": "prop_qbox",
+      "bg": "#0F172A",
+      "bg2": "#1E293B",
+      "layout": "split",
+      "duration": 6.2
+    },
+    {
+      "id": "scene_003",
+      "act": 2,
+      "chapter": "จุดเด่นที่ 2 • ภาพและเสียงซิงก์เป๊ะ",
+      "speaker": "host_a",
+      "speakerName": "พี่นัท",
+      "dialogue": "ที่สำคัญคือระบบจะสร้างเสียงพากย์แยกทีละฉาก แล้ววัดความยาวเสียงจริง ทำให้สไลด์ กราฟิก และซับไตเติลเปลี่ยนจังหวะเป๊ะแบบไม่มีดีเลย์เลยครับ",
+      "title": "ซิงก์ภาพ เสียง และซับไตเติล 100%",
+      "bullets": [
+        "สร้างเสียงพากย์ไทย Neural แยกตามฉากอัตโนมัติ",
+        "ดนตรีพื้นหลังเบาเสียงเองตอนพูด (Auto-Ducking)"
+      ],
+      "popText": "AUTO-SYNC",
+      "keyStat": "0 ms Drift",
+      "mood": "serious",
+      "cam": "bounce",
+      "fx": "chime",
+      "prop": "prop_shield",
+      "bg": "#0B1320",
+      "bg2": "#172554",
+      "layout": "stat",
+      "duration": 7.0
+    },
+    {
+      "id": "scene_004",
+      "act": 2,
+      "chapter": "จุดเด่นที่ 3 • เลือกสไตล์ได้",
+      "speaker": "host_b",
+      "speakerName": "น้องพลอย",
+      "dialogue": "แล้วถ้าอยากได้ฟีลสนุก ๆ มีตัวการ์ตูนสีเทียนเด้งตบมุกแบบ Lemon-Cut หรืออยากได้สไลด์เรียบหรูแบบ NotebookLM ก็สลับโหมดได้ในคลิกเดียวเลยใช่ไหมคะ?",
+      "title": "2 สไตล์ในเครื่องมือเดียว",
+      "bullets": [
+        "NotebookLM Overview: สไลด์สะอาด มีคลื่นเสียงและไฮไลต์",
+        "Lemon-Cut Storytime: ตัวการ์ตูนสีเทียน + SFX ตบมุก"
+      ],
+      "popText": "DUAL THEME",
+      "keyStat": "2 โหมดภาพ",
+      "mood": "cheeky",
+      "cam": "bounce",
+      "fx": "pop",
+      "prop": "prop_deco_lemon",
+      "bg": "#18181B",
+      "bg2": "#27272A",
+      "layout": "split",
+      "duration": 6.8
+    },
+    {
+      "id": "scene_005",
+      "act": 3,
+      "chapter": "สรุป • พร้อมส่งออก MP4",
+      "speaker": "host_a",
+      "speakerName": "พี่นัท",
+      "dialogue": "ถูกต้องครับ! แก้บทได้ทุกบรรทัด ฟังพรีวิวได้ทันที แล้วกดปุ่มเดียวให้ FFmpeg เรนเดอร์ออกเป็นไฟล์เอ็มพีโฟร์พร้อมแชร์ลงทุกแพลตฟอร์มได้เลย",
+      "title": "พร้อมเรนเดอร์เป็นไฟล์ .MP4 + .SRT",
+      "bullets": [
+        "วิดีโอคมชัด Full HD / HD 30 FPS มาตรฐาน H.264",
+        "เปิดได้ทันทีบน YouTube, TikTok, Line และ PowerPoint"
+      ],
+      "popText": "EXPORT MP4",
+      "keyStat": "1080p / 720p",
+      "mood": "sparkle",
+      "cam": "zoom_slam",
+      "fx": "chime",
+      "prop": "prop_uu",
+      "bg": "#0F172A",
+      "bg2": "#134E4A",
+      "layout": "hero",
+      "duration": 6.5
+    }
+  ]
+}

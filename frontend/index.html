@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lemon-Cut Studio — ตัดต่อวิดีโอสรุปความรู้พร้อมเสียงพากย์สไตล์ NotebookLM</title>
+  <meta name="description" content="เปลี่ยนเอกสาร PDF ข้อความ หรือหัวข้อ เป็นวิดีโอสรุปความรู้ 2 โฮสต์พร้อมเสียงพากย์ไทย Neural ดนตรีพื้นหลัง Auto-Ducking และเรนเดอร์เป็นไฟล์ MP4 อัตโนมัติ" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Kanit:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Studio Bar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">LC</div>
+      <div class="brand-meta">
+        <h1>Lemon-Cut Studio</h1>
+        <p>NotebookLM-Style Auto Video &amp; Audio Editor</p>
+      </div>
+      <input id="project-title-input" class="title-input" type="text" value="กำลังโหลด..." aria-label="ชื่อโปรเจกต์" />
+    </div>
+
+    <div class="topbar-actions">
+      <div class="segmented" role="group" aria-label="สไตล์ภาพวิดีโอ">
+        <button id="theme-notebooklm" class="active" type="button">NotebookLM สไลด์</button>
+        <button id="theme-storytime" type="button">Lemon-Cut สีเทียน</button>
+      </div>
+
+      <div class="segmented" role="group" aria-label="อัตราส่วนวิดีโอ">
+        <button id="ratio-16-9" class="active" type="button" title="แนวนอน YouTube / สไลด์">16:9</button>
+        <button id="ratio-9-16" type="button" title="แนวตั้ง TikTok / Reels / Shorts">9:16</button>
+      </div>
+
+      <a href="/legacy" target="_blank" class="btn btn-sm" title="เปิดไฟล์ต้นฉบับ index.html">เวอร์ชันเดิม</a>
+
+      <select id="export-res-select" class="btn btn-sm" aria-label="ความละเอียดวิดีโอ">
+        <option value="720p" selected>HD 720p (เร็ว)</option>
+        <option value="1080p">Full HD 1080p</option>
+      </select>
+
+      <button id="btn-render-mp4" class="btn btn-primary" type="button">
+        <span>เรนเดอร์ไฟล์ .MP4</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Studio Workspace -->
+  <main class="workspace">
+    <!-- Left Editor Panel -->
+    <aside class="left-panel">
+      <nav class="panel-tabs" aria-label="เมนูแก้ไข">
+        <button class="tab-btn active" data-tab="sources" type="button">1. แหล่งข้อมูล</button>
+        <button class="tab-btn" data-tab="scenes" type="button">2. ลำดับฉาก</button>
+        <button class="tab-btn" data-tab="audio" type="button">3. เสียง &amp; BGM</button>
+      </nav>
+
+      <!-- TAB 1: SOURCES & AI SCRIPT GENERATOR -->
+      <section id="tab-sources" class="tab-pane active">
+        <div class="section-card">
+          <div class="section-title">
+            <span>สร้างวิดีโอจากเอกสาร / ข้อความ</span>
+          </div>
+
+          <div id="file-dropzone" class="dropzone" tabindex="0" role="button" aria-label="อัปโหลดไฟล์ PDF หรือ TXT">
+            <strong>คลิกหรือลากไฟล์ PDF / TXT / MD มาวางที่นี่</strong>
+            <span id="file-status-text">รองรับเอกสารภาษาไทยและอังกฤษ สูงสุด 20 MB</span>
+            <input id="file-input" type="file" accept=".pdf,.txt,.md,.markdown" hidden />
+          </div>
+
+          <div class="field">
+            <label for="gen-topic">หัวข้อวิดีโอ (ไม่บังคับหากวางเอกสารแล้ว)</label>
+            <input id="gen-topic" type="text" placeholder="เช่น สรุปบทเรียน AI ในห้องเรียนยุคใหม่ หรือ การเงินวัยรุ่น" />
+          </div>
+
+          <div class="field">
+            <label for="gen-source-text">
+              <span>เนื้อหา / สคริปต์ต้นฉบับ</span>
+              <span id="source-char-count" class="muted-note">0 ตัวอักษร</span>
+            </label>
+            <textarea id="gen-source-text" rows="5" placeholder="วางเนื้อหาบทความ สไลด์ หรือข้อความที่ดึงจาก PDF ที่นี่..."></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="gen-style">สไตล์การเล่าเรื่อง</label>
+              <select id="gen-style">
+                <option value="notebooklm" selected>NotebookLM Overview</option>
+                <option value="storytime">Lemon-Cut ตบมุก</option>
+                <option value="podcast">Deep-Dive Podcast</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gen-scenes">จำนวนฉากเป้าหมาย</label>
+              <select id="gen-scenes">
+                <option value="5">สั้น (~40 วิ • 5 ฉาก)</option>
+                <option value="8" selected>กลาง (~1 นาที • 8 ฉาก)</option>
+                <option value="12">ยาว (~2 นาที • 12 ฉาก)</option>
+                <option value="16">เจาะลึก (~3 นาที • 16 ฉาก)</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="advanced-box">
+            <summary>ตั้งค่า AI สร้างบท (ค่าเริ่มต้นใช้ฟรี ไม่ต้องใส่ API Key)</summary>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="field">
+                <label for="llm-provider">ผู้ให้บริการ AI</label>
+                <select id="llm-provider">
+                  <option value="auto" selected>อัตโนมัติ (ใช้ Key ถ้ามี / ไม่งั้นใช้ Built-in ฟรี)</option>
+                  <option value="builtin">Built-in Smart Thai Summarizer (ฟรี ไม่ต้องใช้ Key)</option>
+                  <option value="gemini">Google Gemini API (gemini-2.5-flash)</option>
+                  <option value="openai">OpenAI / Compatible API</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="llm-api-key">API Key (เก็บเฉพาะในแท็บนี้ ไม่บันทึกลงไฟล์)</label>
+                <input id="llm-api-key" type="password" placeholder="ใส่ Gemini หรือ OpenAI API Key (ถ้าต้องการ)" autocomplete="off" />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="llm-model">ชื่อโมเดล (เว้นว่างใช้ค่าเริ่มต้น)</label>
+                  <input id="llm-model" type="text" placeholder="gemini-2.5-flash" />
+                </div>
+                <div class="field">
+                  <label for="llm-base-url">Base URL (เฉพาะ OpenAI)</label>
+                  <input id="llm-base-url" type="text" placeholder="https://api.openai.com/v1" />
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <button id="btn-generate-script" class="btn btn-primary" type="button">
+            สร้างบทพากย์ 2 โฮสต์ + จัดฉากอัตโนมัติ
+          </button>
+          <p id="gen-engine-info" class="muted-note"></p>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span>เทมเพลตพร้อมใช้งาน (คลิกเพื่อโหลด)</span>
+          </div>
+          <div id="template-list" class="template-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: STORYBOARD & SCENE EDITOR -->
+      <section id="tab-scenes" class="tab-pane">
+        <div class="section-card">
+          <div class="section-title">
+            <span id="scenes-count-label">ลำดับฉาก (0 ฉาก)</span>
+            <button id="btn-add-scene" class="btn btn-sm" type="button">+ เพิ่มฉาก</button>
+          </div>
+          <div id="scene-list" class="scene-list"></div>
+        </div>
+
+        <div class="section-card" id="scene-editor-card">
+          <div class="section-title">
+            <span id="editor-scene-heading">แก้ไขฉาก #1</span>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-dup-scene" class="btn btn-sm" type="button">คัดลอก</button>
+              <button id="btn-del-scene" class="btn btn-sm btn-danger" type="button">ลบ</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="ed-speaker">ผู้พูด (โฮสต์)</label>
+              <select id="ed-speaker">
+                <option value="host_a">Host A</option>
+                <option value="host_b">Host B</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ed-chapter">ชื่อบท / องก์</label>
+              <input id="ed-chapter" type="text" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ed-dialogue">บทพูด (พากย์เสียง + ซับไตเติล)</label>
+            <textarea id="ed-dialogue" rows="3"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="ed-title">หัวข้อสไลด์ / การ์ดความรู้</label>
+            <input id="ed-title" type="text" />
+          </div>
+
+          <div class="field">
+            <label for="ed-bullets">ประเด็นย่อย (บรรทัดละ 1 ข้อ • แสดงทีละข้อตามจังหวะพูด)</label>
+            <textarea id="ed-bullets" rows="2"></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="ed-keystat">ตัวเลขเด่น / Callout</label>
+              <input id="ed-keystat" type="text" placeholder="เช่น 10x เร็วขึ้น" />
+            </div>
+            <div class="field">
+              <label for="ed-poptext">ป้ายคำสั้น / Keyword</label>
+              <input id="ed-poptext" type="text" placeholder="เช่น VIDEO OVERVIEW" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="ed-prop">ภาพประกอบ (คลังสีเทียน)</label>
+              <select id="ed-prop"></select>
+            </div>
+            <div class="field">
+              <label for="ed-fx">เสียงเอฟเฟกต์ (SFX)</label>
+              <select id="ed-fx"></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="ed-mood">อารมณ์ตัวละคร</label>
+              <select id="ed-mood">
+                <option value="cheeky">กวน / สดใส (cheeky)</option>
+                <option value="serious">จริงจัง (serious)</option>
+                <option value="sparkle">ตื่นเต้น / ไฮไลต์ (sparkle)</option>
+                <option value="shock">ตกใจ (shock)</option>
+                <option value="deadpan">หน้านิ่งตบมุก (deadpan)</option>
+                <option value="dry">ยิ้มแห้ง (dry)</option>
+                <option value="panic">ลนลาน (panic)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ed-cam">มุมกล้อง (Storytime)</label>
+              <select id="ed-cam">
+                <option value="still">นิ่งเนียน (still)</option>
+                <option value="bounce">เด้งสนุก (bounce)</option>
+                <option value="zoom_slam">ซูมกระแทก (zoom_slam)</option>
+                <option value="shake">สั่นตื่นเต้น (shake)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ed-layout">รูปแบบภาพประกอบฉากนี้ (โหมด NotebookLM • ฟรีไม่เสียโทเคน)</label>
+            <select id="ed-layout">
+              <option value="split">การ์ดภาพประกอบ + ประเด็นย่อย (split)</option>
+              <option value="hero">หน้าปก / หัวข้อใหญ่ (hero)</option>
+              <option value="stat">อินโฟกราฟิกเกจตัวเลขเคลื่อนไหว (stat)</option>
+              <option value="quote">การ์ดคำคม / ประเด็นสำคัญ (quote)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>อัปโหลดภาพสไลด์ของฉากนี้เอง (รองรับ Ken Burns Zoom)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input id="ed-image-upload" type="file" accept="image/*" style="font-size:12px;" />
+              <button id="btn-clear-custom-img" class="btn btn-sm" type="button">ล้างรูป</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VOICES & BGM AUDIO STUDIO -->
+      <section id="tab-audio" class="tab-pane">
+        <div class="section-card">
+          <div class="section-title">
+            <span>เสียงพากย์ไทย 2 โฮสต์ (Neural TTS ฟรี)</span>
+          </div>
+          <p class="muted-note">ใช้ Microsoft Edge Neural TTS ภาษาไทยคุณภาพสูง พร้อมวัดความยาวเสียงจริงรายฉากเพื่อให้ภาพและซับไตเติลซิงก์เป๊ะ 100%</p>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="host-a-name">ชื่อ Host A</label>
+              <input id="host-a-name" type="text" />
+            </div>
+            <div class="field">
+              <label for="host-a-voice">เสียง Host A</label>
+              <select id="host-a-voice"></select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="host-a-rate">ความเร็ว Host A</label>
+              <select id="host-a-rate">
+                <option value="-6%">ช้า (-6%)</option>
+                <option value="+0%">ปกติ (0%)</option>
+                <option value="+4%" selected>กระชับ (+4%)</option>
+                <option value="+10%">เร็ว (+10%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="host-a-pitch">โทนเสียง Host A</label>
+              <select id="host-a-pitch">
+                <option value="-4Hz">ทุ้ม (-4Hz)</option>
+                <option value="+0Hz" selected>ปกติ (0Hz)</option>
+                <option value="+4Hz">สดใส (+4Hz)</option>
+              </select>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border-subtle);" />
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="host-b-name">ชื่อ Host B</label>
+              <input id="host-b-name" type="text" />
+            </div>
+            <div class="field">
+              <label for="host-b-voice">เสียง Host B</label>
+              <select id="host-b-voice"></select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="host-b-rate">ความเร็ว Host B</label>
+              <select id="host-b-rate">
+                <option value="-6%">ช้า (-6%)</option>
+                <option value="+0%">ปกติ (0%)</option>
+                <option value="+4%" selected>กระชับ (+4%)</option>
+                <option value="+10%">เร็ว (+10%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="host-b-pitch">โทนเสียง Host B</label>
+              <select id="host-b-pitch">
+                <option value="-4Hz">ทุ้ม (-4Hz)</option>
+                <option value="+0Hz" selected>ปกติ (0Hz)</option>
+                <option value="+4Hz">สดใส (+4Hz)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-sync-voices" class="btn btn-teal" type="button">
+            สร้างเสียงพากย์จริงทุกฉากเพื่อฟังพรีวิว
+          </button>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span>ดนตรีพื้นหลัง (BGM) &amp; เสียงประกอบ</span>
+          </div>
+
+          <div class="field">
+            <label for="bgm-select">เพลงคลอพื้นหลัง</label>
+            <select id="bgm-select"></select>
+          </div>
+
+          <div class="field">
+            <label for="bgm-volume">
+              <span>ระดับเสียง BGM</span>
+              <span id="bgm-vol-label">22%</span>
+            </label>
+            <input id="bgm-volume" type="range" min="0" max="0.6" step="0.02" value="0.22" />
+          </div>
+
+          <div class="field">
+            <label>อัปโหลดเพลง BGM ของคุณเอง (.mp3 / .wav)</label>
+            <input id="bgm-upload" type="file" accept="audio/*" style="font-size:12px;" />
+          </div>
+
+          <label class="toggle-row">
+            <span>Auto-Ducking (เบาเสียงเพลงอัตโนมัติขณะโฮสต์พูด)</span>
+            <input id="toggle-ducking" type="checkbox" checked />
+          </label>
+          <label class="toggle-row">
+            <span>เปิดเสียงเอฟเฟกต์เปลี่ยนฉาก / ตบมุก (SFX)</span>
+            <input id="toggle-sfx" type="checkbox" checked />
+          </label>
+          <label class="toggle-row">
+            <span>แสดงซับไตเติลบนวิดีโอ (Subtitle Highlight)</span>
+            <input id="toggle-subs" type="checkbox" checked />
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Stage: Live Preview + Export Panel -->
+    <section class="stage-panel">
+      <div class="stage-frame">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="preview-canvas" width="1280" height="720"></canvas>
+          <button id="play-overlay" class="stage-overlay-btn" type="button" aria-label="เล่นพรีวิววิดีโอ">
+            <div class="big-play-circle">&#9654;</div>
+            <span id="overlay-hint" class="overlay-hint">คลิกเพื่อเล่นพรีวิว (หรือกด Space)</span>
+          </button>
+        </div>
+
+        <div class="transport">
+          <div class="scene-strip" id="scene-strip" aria-label="แถบช่วงฉาก"></div>
+
+          <div class="timeline-bar">
+            <span id="time-current" class="timecode current">00:00</span>
+            <input id="scrubber" class="scrubber-input" type="range" min="0" max="100" step="0.05" value="0" aria-label="เลื่อนเวลาวิดีโอ" />
+            <span id="time-total" class="timecode">00:00</span>
+          </div>
+
+          <div class="transport-row">
+            <div class="transport-group">
+              <button id="btn-prev-scene" class="btn btn-sm" type="button" title="ฉากก่อนหน้า">&#9198;</button>
+              <button id="btn-play-pause" class="btn btn-primary btn-sm" type="button">เล่นพรีวิว</button>
+              <button id="btn-next-scene" class="btn btn-sm" type="button" title="ฉากถัดไป">&#9197;</button>
+              <button id="btn-restart" class="btn btn-sm" type="button" title="เริ่มใหม่">&#8634;</button>
+            </div>
+
+            <div class="transport-group">
+              <span id="stage-scene-badge" class="muted-note">ฉาก #1</span>
+              <button id="btn-quick-sync" class="btn btn-teal btn-sm" type="button">ซิงก์เสียงพากย์จริง</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Status & Rendered MP4 Video Player -->
+      <div class="export-card" id="export-card">
+        <div class="export-header">
+          <div>
+            <h2>ส่งออกไฟล์วิดีโอจริง (.MP4 + .SRT)</h2>
+            <p class="muted-note">FFmpeg เข้ารหัส H.264 + AAC Stereo พร้อมเสียงพากย์ไทย Neural, BGM Auto-Ducking และ SFX ครบในไฟล์เดียว</p>
+          </div>
+          <span id="export-pct" class="timecode current">พร้อมเรนเดอร์</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="export-progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="export-status">
+          <span id="export-stage-label">กดปุ่ม "เรนเดอร์ไฟล์ .MP4" ด้านบนขวาเมื่อพร้อมส่งออก</span>
+          <span id="export-meta" class="muted-note"></span>
+        </div>
+
+        <div id="rendered-video-wrap" class="rendered-video-wrap">
+          <video id="rendered-video" controls playsinline></video>
+          <div class="download-row">
+            <a id="btn-download-mp4" class="btn btn-primary" href="#" download>ดาวน์โหลดไฟล์ .MP4</a>
+            <a id="btn-download-srt" class="btn" href="#" download>ดาวน์โหลดซับไตเติล .SRT</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/renderer.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

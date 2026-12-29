@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lemon-Cut Headless Frame Renderer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Kanit:wght@600;700;800&family=Sarabun:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { background: #000; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="render-canvas" width="1280" height="720"></canvas>
+  <script src="/renderer.js"></script>
+  <script>
+    const canvas = document.getElementById("render-canvas");
+    const ctx = canvas.getContext("2d");
+    const assetCache = window.LemonRenderer.createAssetCache();
+    let currentProject = null;
+
+    window.initRenderProject = async function (project, width, height) {
+      canvas.width = width || 1280;
+      canvas.height = height || 720;
+      currentProject = project;
+      await assetCache.preloadProject(project);
+      return true;
+    };
+
+    window.renderFrameBatch = function (times) {
+      const out = [];
+      for (let i = 0; i < times.length; i++) {
+        window.LemonRenderer.renderProjectFrame(ctx, currentProject, times[i], assetCache);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+        out.push(dataUrl.slice(23)); // strip "data:image/jpeg;base64,"
+      }
+      return out;
+    };
+  </script>
+</body>
+</html>
