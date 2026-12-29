@@ -213,6 +213,7 @@ async def api_synthesize_voices(req: SynthesizeRequest):
             req.project,
             provider=req.ttsProvider,
             api_key=req.apiKey,
+            gemini_model=req.geminiModel,
         )
         total_dur = round(sum(s.duration for s in req.project.scenes), 2)
         return {"project": req.project.model_dump(), "totalDuration": total_dur}
@@ -227,7 +228,11 @@ async def _run_render_job(job_id: str, req: RenderRequest, server_base_url: str)
     try:
         # 1. Synthesize all per-scene voices (cached if already generated!)
         job["status"] = "synthesizing"
-        job["stageLabel"] = "กำลังสร้างเสียงพากย์ไทย Neural รายฉาก..."
+        job["stageLabel"] = (
+            "กำลังสร้างเสียงพากย์ไทย Gemini TTS..."
+            if req.ttsProvider == "gemini"
+            else "กำลังสร้างเสียงพากย์ไทย Neural รายฉาก..."
+        )
         job["progress"] = 5
 
         def on_tts(done: int, total: int):
@@ -239,6 +244,7 @@ async def _run_render_job(job_id: str, req: RenderRequest, server_base_url: str)
             provider=req.ttsProvider,
             api_key=req.apiKey,
             on_progress=on_tts,
+            gemini_model=req.geminiModel,
         )
 
         # 2. Mix Voiceover + SFX + BGM with Auto-Ducking in FFmpeg

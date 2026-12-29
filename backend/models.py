@@ -94,8 +94,9 @@ class GenerateScriptRequest(BaseModel):
 
 class SynthesizeRequest(BaseModel):
     project: VideoProject
-    ttsProvider: Literal["edge", "openai"] = "edge"
+    ttsProvider: Literal["edge", "gemini", "openai"] = "edge"
     apiKey: Optional[str] = None
+    geminiModel: str = "gemini-2.5-flash-preview-tts"
 
 
 class RenderRequest(BaseModel):
@@ -103,6 +104,7 @@ class RenderRequest(BaseModel):
     resolution: Literal["720p", "1080p"] = "720p"
     aspectRatio: Optional[Literal["16:9", "9:16"]] = None
     fps: int = Field(default=30, ge=15, le=60)
-    ttsProvider: Literal["edge", "openai"] = "edge"
+    ttsProvider: Literal["edge", "gemini", "openai"] = "edge"
     apiKey: Optional[str] = None
+    geminiModel: str = "gemini-2.5-flash-preview-tts"
     includeSrt: bool = True

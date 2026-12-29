@@ -282,9 +282,32 @@
       <section id="tab-audio" class="tab-pane">
         <div class="section-card">
           <div class="section-title">
-            <span>เสียงพากย์ไทย 2 โฮสต์ (Neural TTS ฟรี)</span>
+            <span>เสียงพากย์ไทย 2 โฮสต์ (Edge ฟรี / Gemini TTS สมจริง)</span>
           </div>
-          <p class="muted-note">ใช้ Microsoft Edge Neural TTS ภาษาไทยคุณภาพสูง พร้อมวัดความยาวเสียงจริงรายฉากเพื่อให้ภาพและซับไตเติลซิงก์เป๊ะ 100%</p>
+          <p class="muted-note">เลือกใช้ Edge Neural TTS ฟรี (พากย์พร้อมแล้ว 245 ฉาก) หรือสลับเป็น Gemini TTS เพื่อน้ำเสียงสมจริงมีอารมณ์ตาม mood ของแต่ละฉาก</p>
+
+          <div class="field">
+            <label for="tts-provider-select">เอนจิ้นเสียงพากย์ (TTS Engine)</label>
+            <select id="tts-provider-select">
+              <option value="edge" selected>Edge Neural TTS (ฟรี • พากย์พร้อมใช้แล้ว 245 ฉาก)</option>
+              <option value="gemini">Gemini TTS (สมจริง มีอารมณ์ตัวละครแบบ NotebookLM)</option>
+            </select>
+          </div>
+
+          <div id="gemini-tts-box" style="display:none; flex-direction:column; gap:10px; padding:10px; border-radius:10px; background:rgba(244,196,48,0.08); border:1px solid rgba(244,196,48,0.28);">
+            <div class="field">
+              <label for="tts-gemini-model">โมเดล Gemini TTS</label>
+              <select id="tts-gemini-model">
+                <option value="gemini-2.5-flash-preview-tts" selected>gemini-2.5-flash-preview-tts (แนะนำ • เร็วและคุ้ม)</option>
+                <option value="gemini-3.1-flash-tts-preview">gemini-3.1-flash-tts-preview (รุ่นใหม่ล่าสุด)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tts-gemini-key">Gemini API Key (เฉพาะเซสชันนี้)</label>
+              <input id="tts-gemini-key" type="password" placeholder="ใส่ Gemini API Key (ใช้เฉพาะเซสชันนี้ / ไม่ส่งออกนอก Google)" />
+            </div>
+            <p class="muted-note" style="margin:0;">ระบบจะใส่คำแนะนำการแสดงภาษาไทย (Director's Notes) อัตโนมัติตามอารมณ์ (mood) ของแต่ละฉาก เช่น shock / panic / cheeky / deadpan / serious และรองรับการทดลองฟังฉากเดียวได้ทันทีแม้เปิดบน GitHub Pages</p>
+          </div>
 
           <div class="grid-2">
             <div class="field">
@@ -356,6 +379,9 @@
             </div>
           </div>
 
+          <button id="btn-test-gemini-scene" class="btn btn-primary" type="button">
+            ทดสอบเสียงฉากนี้ด้วย Gemini TTS
+          </button>
           <button id="btn-sync-voices" class="btn btn-teal" type="button">
             เช็ก / ซิงก์เสียงพากย์จริงทุกฉาก
           </button>

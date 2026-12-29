@@ -37,10 +37,18 @@
       "scratch", "slap", "siren", "alarm", "rpg", "tbc", "countdown", "fanfare"
     ],
     voices: [
-      { id: "th-TH-NiwatNeural", label: "นิวัฒน์ (ชาย • ชัดเจน เป็นธรรมชาติ)" },
-      { id: "th-TH-PremwadeeNeural", label: "เปรมวดี (หญิง • สดใส อ่านลื่น)" },
-      { id: "en-US-AndrewNeural", label: "Andrew (English • Male Podcast)" },
-      { id: "en-US-AvaNeural", label: "Ava (English • Female Podcast)" }
+      { id: "th-TH-NiwatNeural", label: "นิวัฒน์ (ชาย • ชัดเจน เป็นธรรมชาติ)", provider: "edge" },
+      { id: "th-TH-PremwadeeNeural", label: "เปรมวดี (หญิง • สดใส อ่านลื่น)", provider: "edge" },
+      { id: "en-US-AndrewNeural", label: "Andrew (English • Male Podcast)", provider: "edge" },
+      { id: "en-US-AvaNeural", label: "Ava (English • Female Podcast)", provider: "edge" },
+      { id: "Puck", label: "Gemini • Puck (ร่าเริง ตลก เอนเนอร์จี้สูง — แนะนำสำหรับตัวเอก)", provider: "gemini" },
+      { id: "Charon", label: "Gemini • Charon (ทุ้ม นิ่ง ตบมุกหน้าตาย — แนะนำสำหรับไอ้จืด)", provider: "gemini" },
+      { id: "Fenrir", label: "Gemini • Fenrir (ตื่นเต้น ชวนคุยมันส์)", provider: "gemini" },
+      { id: "Kore", label: "Gemini • Kore (ชัด กระชับ ฟังง่าย)", provider: "gemini" },
+      { id: "Aoede", label: "Gemini • Aoede (นุ่ม ลื่น เหมาะเล่าเรื่องยาว)", provider: "gemini" },
+      { id: "Zephyr", label: "Gemini • Zephyr (สดใส พลังบวก)", provider: "gemini" },
+      { id: "Orus", label: "Gemini • Orus (จริงจัง น่าเชื่อถือ)", provider: "gemini" },
+      { id: "Leda", label: "Gemini • Leda (วัยรุ่น เป็นกันเอง)", provider: "gemini" }
     ],
     templates: [
       { id: "lemon_cut_hiv_30min", title: "ฉบับเต็ม 45 นาที (18 องก์ • 245 ฉาก • รวม 9 องก์เดิม + STI/Roleplay/Quiz 15 ข้อ)", theme: "storytime" },
@@ -742,12 +750,315 @@
     }
   }
 
+  const GEMINI_VOICE_SET = new Set(["Puck", "Charon", "Fenrir", "Kore", "Aoede", "Zephyr", "Orus", "Leda"]);
+
+  const GEMINI_MOOD_NOTES = {
+    shock: "น้ำเสียงตกใจ ตื่นเต้น เสียงสูงขึ้นเล็กน้อย จังหวะกระชับ เหมือนเจอเรื่องเหลือเชื่อแล้วรีบเล่าให้เพื่อนฟัง",
+    panic: "น้ำเสียงลนลาน เร็วนิดหน่อย ตื่นตระหนกแบบตลกๆ สไตล์ครีเอเตอร์สายเล่าเรื่องวัยรุ่นไทย",
+    cheeky: "น้ำเสียงขี้เล่น กวนๆ มีรอยยิ้มในน้ำเสียง เน้นจังหวะตบมุกเป็นธรรมชาติเหมือนเพื่อนคุยกัน",
+    serious: "น้ำเสียงจริงจัง ชัดเจน น่าเชื่อถือ เว้นจังหวะคำสำคัญให้คนฟังซึมซับข้อมูลได้ง่าย",
+    sparkle: "น้ำเสียงสดใส อบอุ่น มีพลังบวก อ่อนโยนและให้กำลังใจ เหมือนพี่เลี้ยงวัยรุ่นที่เป็นกันเอง",
+    deadpan: "น้ำเสียงนิ่ง หน้าตาย เรียบเฉย แต่จังหวะตบมุกคมกริบ ชวนอมยิ้ม",
+    dry: "น้ำเสียงเซ็งเบาๆ แห้งๆ ประชดนิดๆ แบบตลกหน้าตาย เหมือนเพื่อนแซวกัน",
+    tired: "น้ำเสียงเหนื่อยใจ ถอนหายใจเบาๆ พูดช้าลงนิดหน่อยแบบปลงๆ ตลกๆ",
+    sketch_bw: "น้ำเสียงเล่าเรื่องดราม่าย้อนอดีต เน้นอารมณ์เข้มข้น จังหวะชวนลุ้นเหมือนสารคดีปนคอมเมดี้",
+  };
+
+  function getSelectedTtsProvider() {
+    return document.getElementById("tts-provider-select")?.value || "edge";
+  }
+
+  function getSelectedGeminiModel() {
+    return document.getElementById("tts-gemini-model")?.value || "gemini-2.5-flash-preview-tts";
+  }
+
+  function getEffectiveGeminiKey() {
+    const k1 = document.getElementById("tts-gemini-key")?.value?.trim();
+    if (k1) return k1;
+    const k2 = document.getElementById("llm-api-key")?.value?.trim();
+    if (k2) return k2;
+    return "";
+  }
+
+  function buildGeminiTtsPrompt(text, speaker, mood) {
+    const persona =
+      speaker === "host_b"
+        ? "ผู้ช่วยตบมุกสายชิล น้ำเสียงนิ่งแต่คม ตอบโต้เป็นธรรมชาติเหมือนเพื่อนสนิท"
+        : "นักเล่าเรื่องหลักสไตล์พอดแคสต์วัยรุ่นไทย เอนเนอร์จี้ดี เล่าสนุก ฟังเพลิน ไม่แข็งทื่อ";
+    const note =
+      GEMINI_MOOD_NOTES[mood] ||
+      "น้ำเสียงเป็นธรรมชาติ สนุกสนาน ชวนฟังเหมือนจัดรายการพอดแคสต์คู่หู";
+    return (
+      `คำแนะนำการแสดง (ห้ามอ่านออกเสียงส่วนนี้): บทบาทของคุณคือ${persona} ` +
+      `อารมณ์ฉากนี้คือ: ${note} ` +
+      `จงออกเสียงอ่านเฉพาะประโยคบทพูดภาษาไทยด้านล่างให้สมจริง เป็นธรรมชาติ เหมือนคนพูดจริงๆ:\n\n${String(text || "").trim()}`
+    );
+  }
+
+  function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
+    const binStr = atob(base64Pcm);
+    const pcmLen = binStr.length;
+    const buffer = new ArrayBuffer(44 + pcmLen);
+    const view = new DataView(buffer);
+    const writeStr = (off, s) => {
+      for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+    };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + pcmLen, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); // byte rate
+    view.setUint16(32, 2, true); // block align
+    view.setUint16(34, 16, true); // bits per sample
+    writeStr(36, "data");
+    view.setUint32(40, pcmLen, true);
+    const bytes = new Uint8Array(buffer, 44);
+    for (let i = 0; i < pcmLen; i++) bytes[i] = binStr.charCodeAt(i);
+    return {
+      blob: new Blob([buffer], { type: "audio/wav" }),
+      duration: Math.max(0.5, pcmLen / (sampleRate * 2)),
+    };
+  }
+
+  async function synthesizeSceneWithGeminiBrowser(sc, host, apiKey, model) {
+    const chosenVoice = GEMINI_VOICE_SET.has(host?.voice)
+      ? host.voice
+      : sc.speaker === "host_b"
+      ? "Charon"
+      : "Puck";
+    const modelId = (model || "gemini-2.5-flash-preview-tts").trim();
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+    const prompt = buildGeminiTtsPrompt(sc.dialogue, sc.speaker, sc.mood || "cheeky");
+
+    // IMPORTANT: Never send systemInstruction or low temperature to Gemini TTS preview models.
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: chosenVoice },
+            },
+          },
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      let errMsg = `Gemini TTS HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        errMsg = errJson?.error?.message || errMsg;
+      } catch (e) {}
+      throw new Error(errMsg);
+    }
+
+    const data = await res.json();
+    let inline = null;
+    for (const cand of data?.candidates || []) {
+      for (const part of cand?.content?.parts || []) {
+        if (part?.inlineData?.data) {
+          inline = part.inlineData;
+          break;
+        }
+      }
+      if (inline) break;
+    }
+    if (!inline) throw new Error("Gemini TTS ไม่ส่งข้อมูลเสียงกลับมา กรุณาลองอีกครั้ง");
+
+    const mimeLow = String(inline.mimeType || "audio/L16;codec=pcm;rate=24000").toLowerCase();
+    const rateMatch = mimeLow.match(/rate=(\d+)/);
+    const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+
+    let blobUrl;
+    let voDur;
+    if (mimeLow.includes("pcm") || mimeLow.includes("l16")) {
+      const { blob, duration } = pcm16ToWavBlob(inline.data, sampleRate);
+      blobUrl = URL.createObjectURL(blob);
+      voDur = Number(duration.toFixed(3));
+    } else {
+      const bin = atob(inline.data);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      const blob = new Blob([arr], { type: inline.mimeType || "audio/wav" });
+      blobUrl = URL.createObjectURL(blob);
+      voDur = await new Promise((resolve) => {
+        const probe = new Audio(blobUrl);
+        probe.addEventListener("loadedmetadata", () => resolve(Number((probe.duration || 3.5).toFixed(3))));
+        probe.addEventListener("error", () => resolve(3.5));
+      });
+    }
+
+    return { url: blobUrl, duration: voDur, voice: chosenVoice };
+  }
+
+  function syncTtsProviderUI() {
+    const provider = getSelectedTtsProvider();
+    const box = document.getElementById("gemini-tts-box");
+    if (box) box.style.display = provider === "gemini" ? "flex" : "none";
+
+    if (!state.project) return;
+    const ha = state.project.hosts.host_a;
+    const hb = state.project.hosts.host_b;
+    const hostASel = document.getElementById("host-a-voice");
+    const hostBSel = document.getElementById("host-b-voice");
+
+    if (provider === "gemini") {
+      if (!GEMINI_VOICE_SET.has(ha.voice)) {
+        ha.voice = "Puck";
+        if (hostASel) hostASel.value = "Puck";
+      }
+      if (!GEMINI_VOICE_SET.has(hb.voice)) {
+        hb.voice = "Charon";
+        if (hostBSel) hostBSel.value = "Charon";
+      }
+    } else {
+      if (GEMINI_VOICE_SET.has(ha.voice)) {
+        ha.voice = "th-TH-NiwatNeural";
+        if (hostASel) hostASel.value = "th-TH-NiwatNeural";
+      }
+      if (GEMINI_VOICE_SET.has(hb.voice)) {
+        hb.voice = "th-TH-PremwadeeNeural";
+        if (hostBSel) hostBSel.value = "th-TH-PremwadeeNeural";
+      }
+    }
+  }
+
+  async function handleTestGeminiCurrentScene() {
+    if (!state.project || !state.project.scenes[state.selectedSceneIdx]) return;
+    const provSel = document.getElementById("tts-provider-select");
+    if (provSel && provSel.value !== "gemini") {
+      provSel.value = "gemini";
+      syncTtsProviderUI();
+    }
+
+    const sc = state.project.scenes[state.selectedSceneIdx];
+    if (!sc.dialogue || !sc.dialogue.trim()) {
+      showToast("ฉากนี้ยังไม่มีบทพูดครับ");
+      return;
+    }
+
+    const apiKey = getEffectiveGeminiKey();
+    const model = getSelectedGeminiModel();
+    const host = sc.speaker === "host_b" ? state.project.hosts.host_b : state.project.hosts.host_a;
+    const btn = document.getElementById("btn-test-gemini-scene");
+
+    if (!apiKey && !state.backendOnline) {
+      showToast("กรุณาใส่ Gemini API Key ในช่องด้านบนก่อนกดทดสอบครับ", 4500);
+      document.getElementById("tts-gemini-key")?.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "กำลังสร้างเสียง Gemini TTS ฉากนี้...";
+    try {
+      let voUrl, voDur, usedVoice;
+      if (apiKey) {
+        const res = await synthesizeSceneWithGeminiBrowser(sc, host, apiKey, model);
+        voUrl = res.url;
+        voDur = res.duration;
+        usedVoice = res.voice;
+      } else {
+        const singleProj = { ...state.project, scenes: [sc] };
+        const resp = await fetch("api/synthesize-voices", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            project: singleProj,
+            ttsProvider: "gemini",
+            apiKey: null,
+            geminiModel: model,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || "สร้างเสียง Gemini TTS ไม่สำเร็จ");
+        const updated = data.project?.scenes?.[0];
+        voUrl = updated.audioUrl;
+        voDur = updated.audioDuration;
+        usedVoice = host.voice;
+      }
+
+      sc.audioUrl = voUrl;
+      sc.audioDuration = voDur;
+      sc.duration = Number(Math.max(1.8, (voDur || 3.0) + 0.35).toFixed(3));
+
+      renderSceneList();
+      renderSceneStrip();
+      updateVoiceStatusBadge();
+
+      const tl = getTimeline();
+      const target = tl.entries[state.selectedSceneIdx];
+      if (target) {
+        state.globalTime = target.start;
+        state.activeAudioSceneIdx = -1;
+      }
+      playPreview();
+      showToast(`ทดสอบเสียง Gemini TTS (${usedVoice} • mood: ${sc.mood || "cheeky"}) สำเร็จ (${voDur.toFixed(1)}s)!`, 4200);
+    } catch (e) {
+      showToast(`Gemini TTS ผิดพลาด: ${e.message}`, 5500);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "ทดสอบเสียงฉากนี้ด้วย Gemini TTS";
+    }
+  }
+
   async function handleSynthesizeVoices(autoPlay = false) {
     if (!state.project || !state.project.scenes.length) return;
     const total = state.project.scenes.length;
     const ready = state.project.scenes.filter((s) => Boolean(s.audioUrl)).length;
+    const ttsProvider = getSelectedTtsProvider();
+    const geminiModel = getSelectedGeminiModel();
+    const apiKey = getEffectiveGeminiKey();
 
     if (!state.backendOnline) {
+      if (ttsProvider === "gemini") {
+        if (!apiKey) {
+          showToast("กรุณาใส่ Gemini API Key ในแท็บ 3 ก่อนสังเคราะห์เสียง Gemini TTS ครับ", 4500);
+          return;
+        }
+        const curAct = Number(state.project.scenes[state.selectedSceneIdx]?.act || 1);
+        const actTargets = state.project.scenes
+          .map((sc, idx) => ({ sc, idx }))
+          .filter((x) => Number(x.sc.act || 1) === curAct && x.sc.dialogue?.trim());
+        const btn1 = document.getElementById("btn-sync-voices");
+        btn1.disabled = true;
+        try {
+          for (let i = 0; i < actTargets.length; i++) {
+            const { sc } = actTargets[i];
+            const host = sc.speaker === "host_b" ? state.project.hosts.host_b : state.project.hosts.host_a;
+            btn1.textContent = `กำลังพากย์องก์ ${curAct} ด้วย Gemini (${i + 1}/${actTargets.length})...`;
+            const res = await synthesizeSceneWithGeminiBrowser(sc, host, apiKey, geminiModel);
+            sc.audioUrl = res.url;
+            sc.audioDuration = res.duration;
+            sc.duration = Number(Math.max(1.8, res.duration + 0.35).toFixed(3));
+            if (i < actTargets.length - 1) {
+              await new Promise((r) => setTimeout(r, 350));
+            }
+          }
+          renderSceneList();
+          renderSceneStrip();
+          renderNow();
+          showToast(`พากย์องก์ ${curAct} (${actTargets.length} ฉาก) ด้วย Gemini TTS สำเร็จแล้ว!`);
+          if (autoPlay) playPreview();
+        } catch (e) {
+          showToast(`Gemini TTS ผิดพลาด: ${e.message}`, 5500);
+        } finally {
+          btn1.disabled = false;
+          updateVoiceStatusBadge();
+        }
+        return;
+      }
+
       if (ready === total) {
         showToast(`✓ เสียงพากย์ไทย Neural จริงพร้อมครบทั้ง ${ready}/${total} ฉากแล้ว! กดเล่นพรีวิวได้เลยครับ`);
       } else {
@@ -761,14 +1072,22 @@
     const btn2 = document.getElementById("btn-quick-sync");
     btn1.disabled = true;
     btn2.disabled = true;
-    btn1.textContent = "กำลังสังเคราะห์เสียงพากย์ไทย...";
+    btn1.textContent =
+      ttsProvider === "gemini"
+        ? "กำลังสังเคราะห์เสียงพากย์ไทย Gemini TTS..."
+        : "กำลังสังเคราะห์เสียงพากย์ไทย...";
     btn2.textContent = "กำลังซิงก์เสียง...";
 
     try {
       const res = await fetch("api/synthesize-voices", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project: state.project, ttsProvider: "edge" }),
+        body: JSON.stringify({
+          project: state.project,
+          ttsProvider,
+          apiKey: apiKey || null,
+          geminiModel,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "สร้างเสียงพากย์ไม่สำเร็จ");
@@ -777,7 +1096,7 @@
       renderSceneStrip();
       updateVoiceStatusBadge();
       renderNow();
-      showToast(`ซิงก์เสียงพากย์ไทยจริงครบ ${state.project.scenes.length} ฉากแล้ว! (${data.totalDuration} วิ)`);
+      showToast(`ซิงก์เสียงพากย์ไทยจริง (${ttsProvider}) ครบ ${state.project.scenes.length} ฉากแล้ว! (${data.totalDuration} วิ)`);
       if (autoPlay) {
         state.globalTime = 0;
         playPreview();
@@ -875,7 +1194,9 @@
           resolution: resChoice,
           aspectRatio: state.project.aspectRatio || "16:9",
           fps: fpsChoice,
-          ttsProvider: "edge",
+          ttsProvider: getSelectedTtsProvider(),
+          apiKey: getEffectiveGeminiKey() || null,
+          geminiModel: getSelectedGeminiModel(),
           includeSrt: true,
         }),
       });
@@ -1172,6 +1493,8 @@
     document.getElementById("toggle-sfx").addEventListener("change", (e) => { if (state.project) state.project.sfxEnabled = e.target.checked; });
     document.getElementById("toggle-subs").addEventListener("change", (e) => { if (state.project) { state.project.subtitlesEnabled = e.target.checked; renderNow(); } });
 
+    document.getElementById("tts-provider-select")?.addEventListener("change", syncTtsProviderUI);
+    document.getElementById("btn-test-gemini-scene")?.addEventListener("click", handleTestGeminiCurrentScene);
     document.getElementById("btn-sync-voices").addEventListener("click", () => handleSynthesizeVoices(false));
     document.getElementById("btn-quick-sync").addEventListener("click", () => handleSynthesizeVoices(true));
 
