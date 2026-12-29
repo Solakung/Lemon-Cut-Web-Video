@@ -1,0 +1,107 @@
+name: Render Lemon-Cut MP4 Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      template:
+        description: "เทมเพลต / ความยาวคลิป"
+        required: true
+        type: choice
+        default: lemon_cut_hiv_30min
+        options:
+          - lemon_cut_hiv_30min
+          - lemon_cut_hiv_9acts
+          - notebooklm_ai_overview
+      resolution:
+        description: "ความละเอียดวิดีโอ"
+        required: true
+        type: choice
+        default: 720p
+        options:
+          - 720p
+          - 1080p
+      aspect_ratio:
+        description: "สัดส่วนวิดีโอ (16:9 YouTube / 9:16 TikTok-Reels)"
+        required: true
+        type: choice
+        default: "16:9"
+        options:
+          - "16:9"
+          - "9:16"
+      fps:
+        description: "เฟรมเรต (FPS)"
+        required: true
+        type: choice
+        default: "24"
+        options:
+          - "24"
+          - "30"
+          - "15"
+      acts:
+        description: "เลือกเฉพาะองก์ เช่น 1-9 หรือ 16 (เว้นว่าง = ทั้งเรื่อง)"
+        required: false
+        type: string
+        default: ""
+      publish_release:
+        description: "สร้าง GitHub Release เพื่อให้โหลดไฟล์ .MP4 ตรงได้เลย"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg and Thai fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-thai-tlwg fonts-noto-core
+
+      - name: Install Python dependencies and Playwright Chromium
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install chromium --with-deps
+
+      - name: Render MP4 + SRT
+        run: |
+          mkdir -p outputs/exports
+          python3 backend/render_cli.py \
+            --template "${{ inputs.template }}" \
+            --resolution "${{ inputs.resolution }}" \
+            --aspect "${{ inputs.aspect_ratio }}" \
+            --fps "${{ inputs.fps }}" \
+            --acts "${{ inputs.acts }}" \
+            --out "outputs/exports/lemon_cut_${{ inputs.template }}_${{ inputs.resolution }}.mp4" \
+            --srt "outputs/exports/lemon_cut_${{ inputs.template }}_${{ inputs.resolution }}.srt"
+
+      - name: Upload MP4 and SRT as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lemon-cut-${{ inputs.template }}-${{ inputs.resolution }}-${{ github.run_number }}
+          path: |
+            outputs/exports/lemon_cut_*.mp4
+            outputs/exports/lemon_cut_*.srt
+          retention-days: 30
+
+      - name: Publish GitHub Release for direct download
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "render-${{ github.run_number }}" \
+            outputs/exports/lemon_cut_*.mp4 \
+            outputs/exports/lemon_cut_*.srt \
+            --title "Lemon-Cut Render #${{ github.run_number }} (${{ inputs.template }} ${{ inputs.resolution }})" \
+            --notes "Rendered automatically via GitHub Actions (${{ inputs.aspect_ratio }}, ${{ inputs.fps }} fps, acts: ${{ inputs.acts || 'ALL' }})"

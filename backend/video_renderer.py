@@ -72,7 +72,7 @@ def _render_frame_range_to_video(
     on_batch_done: Optional[Callable[[int], None]] = None,
     preset: str = "fast",
 ) -> Path:
-    batch_size = 12
+    batch_size = 24
     ffmpeg_cmd = [
         "ffmpeg", "-y",
         "-f", "image2pipe",
@@ -120,7 +120,7 @@ def _render_frame_range_to_video(
         with sync_playwright() as p:
             browser = p.chromium.launch(**launch_kwargs)
             page = browser.new_page(viewport={"width": width, "height": height})
-            page.goto(f"{server_base_url.rstrip('/')}/render_frame.html", wait_until="networkidle")
+            page.goto(f"{server_base_url.rstrip('/')}/render_frame.html", wait_until="load", timeout=30000)
 
             page.evaluate(
                 """async ([proj, w, h]) => {

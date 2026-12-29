@@ -34,7 +34,7 @@
       const out = [];
       for (let i = 0; i < times.length; i++) {
         window.LemonRenderer.renderProjectFrame(ctx, currentProject, times[i], assetCache);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
         out.push(dataUrl.slice(23));
       }
       return out;
