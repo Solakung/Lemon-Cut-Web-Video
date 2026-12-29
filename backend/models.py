@@ -16,22 +16,22 @@ class HostConfig(BaseModel):
 class HostsConfig(BaseModel):
     host_a: HostConfig = Field(
         default_factory=lambda: HostConfig(
-            name="พี่นัท",
-            role="ผู้เล่าเรื่อง",
-            voice="th-TH-NiwatNeural",
-            rate="+4%",
-            pitch="+0Hz",
-            color="#F59E0B",
+            name="ตัวเอก",
+            role="เด็กชาย 1 • ผู้เล่าเรื่อง",
+            voice="th-TH-NiwatNeural#boy1",
+            rate="+8%",
+            pitch="+8Hz",
+            color="#FFE135",
         )
     )
     host_b: HostConfig = Field(
         default_factory=lambda: HostConfig(
-            name="น้องพลอย",
-            role="ผู้ช่วยสรุป & ถามแทนคนดู",
-            voice="th-TH-PremwadeeNeural",
-            rate="+4%",
-            pitch="+0Hz",
-            color="#14B8A6",
+            name="ไอ้จืด",
+            role="เด็กชาย 2 • สายตบมุก & เถียงกลับ",
+            voice="th-TH-NiwatNeural#boy2",
+            rate="+2%",
+            pitch="-6Hz",
+            color="#2DD4BF",
         )
     )
 
@@ -96,7 +96,7 @@ class SynthesizeRequest(BaseModel):
     project: VideoProject
     ttsProvider: Literal["edge", "gemini", "openai"] = "edge"
     apiKey: Optional[str] = None
-    geminiModel: str = "gemini-2.5-flash-preview-tts"
+    geminiModel: str = "gemini-3.8-flash-tts"
 
 
 class RenderRequest(BaseModel):
@@ -106,5 +106,5 @@ class RenderRequest(BaseModel):
     fps: int = Field(default=30, ge=15, le=60)
     ttsProvider: Literal["edge", "gemini", "openai"] = "edge"
     apiKey: Optional[str] = None
-    geminiModel: str = "gemini-2.5-flash-preview-tts"
+    geminiModel: str = "gemini-3.8-flash-tts"
     includeSrt: bool = True

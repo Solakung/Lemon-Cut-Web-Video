@@ -37,17 +37,19 @@
       "scratch", "slap", "siren", "alarm", "rpg", "tbc", "countdown", "fanfare"
     ],
     voices: [
-      { id: "th-TH-NiwatNeural", label: "นิวัฒน์ (ชาย • ชัดเจน เป็นธรรมชาติ)", provider: "edge" },
-      { id: "th-TH-PremwadeeNeural", label: "เปรมวดี (หญิง • สดใส อ่านลื่น)", provider: "edge" },
+      { id: "th-TH-NiwatNeural#boy1", label: "เด็กชาย 1 • ตัวเอก (วัยรุ่นสดใส ขี้โวยวาย • Edge ฟรี)", provider: "edge" },
+      { id: "th-TH-NiwatNeural#boy2", label: "เด็กชาย 2 • ไอ้จืด (วัยรุ่นห้าว/นิ่ง ตบมุกกวน • Edge ฟรี)", provider: "edge" },
+      { id: "th-TH-NiwatNeural", label: "นิวัฒน์ (ชาย • ปกติไม่แต่งโทน)", provider: "edge" },
+      { id: "th-TH-PremwadeeNeural", label: "เปรมวดี (หญิง • ตัวเลือกเสริม)", provider: "edge" },
       { id: "en-US-AndrewNeural", label: "Andrew (English • Male Podcast)", provider: "edge" },
       { id: "en-US-AvaNeural", label: "Ava (English • Female Podcast)", provider: "edge" },
-      { id: "Puck", label: "Gemini • Puck (ร่าเริง ตลก เอนเนอร์จี้สูง — แนะนำสำหรับตัวเอก)", provider: "gemini" },
-      { id: "Charon", label: "Gemini • Charon (ทุ้ม นิ่ง ตบมุกหน้าตาย — แนะนำสำหรับไอ้จืด)", provider: "gemini" },
-      { id: "Fenrir", label: "Gemini • Fenrir (ตื่นเต้น ชวนคุยมันส์)", provider: "gemini" },
+      { id: "Puck", label: "Gemini • Puck (เด็กชาย 1 — ขี้โวยวาย ปากไว ตลก เถียงมันส์)", provider: "gemini" },
+      { id: "Charon", label: "Gemini • Charon (เด็กชาย 2 — วัยรุ่นหน้านิ่ง กวนๆ ตบมุกสวน)", provider: "gemini" },
+      { id: "Fenrir", label: "Gemini • Fenrir (เด็กชายวัยรุ่นห้าว เถียงดุเดือด)", provider: "gemini" },
+      { id: "Orus", label: "Gemini • Orus (เด็กชายเสียงนิ่ง จริงจัง)", provider: "gemini" },
       { id: "Kore", label: "Gemini • Kore (ชัด กระชับ ฟังง่าย)", provider: "gemini" },
       { id: "Aoede", label: "Gemini • Aoede (นุ่ม ลื่น เหมาะเล่าเรื่องยาว)", provider: "gemini" },
       { id: "Zephyr", label: "Gemini • Zephyr (สดใส พลังบวก)", provider: "gemini" },
-      { id: "Orus", label: "Gemini • Orus (จริงจัง น่าเชื่อถือ)", provider: "gemini" },
       { id: "Leda", label: "Gemini • Leda (วัยรุ่น เป็นกันเอง)", provider: "gemini" }
     ],
     templates: [
@@ -753,15 +755,15 @@
   const GEMINI_VOICE_SET = new Set(["Puck", "Charon", "Fenrir", "Kore", "Aoede", "Zephyr", "Orus", "Leda"]);
 
   const GEMINI_MOOD_NOTES = {
-    shock: "น้ำเสียงตกใจ ตื่นเต้น เสียงสูงขึ้นเล็กน้อย จังหวะกระชับ เหมือนเจอเรื่องเหลือเชื่อแล้วรีบเล่าให้เพื่อนฟัง",
-    panic: "น้ำเสียงลนลาน เร็วนิดหน่อย ตื่นตระหนกแบบตลกๆ สไตล์ครีเอเตอร์สายเล่าเรื่องวัยรุ่นไทย",
-    cheeky: "น้ำเสียงขี้เล่น กวนๆ มีรอยยิ้มในน้ำเสียง เน้นจังหวะตบมุกเป็นธรรมชาติเหมือนเพื่อนคุยกัน",
-    serious: "น้ำเสียงจริงจัง ชัดเจน น่าเชื่อถือ เว้นจังหวะคำสำคัญให้คนฟังซึมซับข้อมูลได้ง่าย",
-    sparkle: "น้ำเสียงสดใส อบอุ่น มีพลังบวก อ่อนโยนและให้กำลังใจ เหมือนพี่เลี้ยงวัยรุ่นที่เป็นกันเอง",
-    deadpan: "น้ำเสียงนิ่ง หน้าตาย เรียบเฉย แต่จังหวะตบมุกคมกริบ ชวนอมยิ้ม",
-    dry: "น้ำเสียงเซ็งเบาๆ แห้งๆ ประชดนิดๆ แบบตลกหน้าตาย เหมือนเพื่อนแซวกัน",
-    tired: "น้ำเสียงเหนื่อยใจ ถอนหายใจเบาๆ พูดช้าลงนิดหน่อยแบบปลงๆ ตลกๆ",
-    sketch_bw: "น้ำเสียงเล่าเรื่องดราม่าย้อนอดีต เน้นอารมณ์เข้มข้น จังหวะชวนลุ้นเหมือนสารคดีปนคอมเมดี้",
+    shock: "เด็กหนุ่มไทยอายุ 15-16 ตกใจสุดขีด เสียงแหลมพุ่งขึ้น จังหวะพูดรัวกระชับเหมือนกำลังเถียงกับเพื่อนสนิทแล้วเจอเรื่องช็อก!",
+    panic: "เด็กหนุ่มไทยลนลาน โวยวายแบบตลกๆ พูดเร็วสะดุ้ง เหมือนกำลังแก้ตัวหรือเถียงเพื่อนข้างโต๊ะแบบเอาเป็นเอาตาย",
+    cheeky: "เด็กชายวัยรุ่นกวนๆ ปากไว ยิ้มเยาะนิดๆ ในน้ำเสียง แซวเพื่อนแล้วเน้นจังหวะตบมุกให้แสบๆ คันๆ เหมือนเด็กผู้ชายคุยกันจริง",
+    serious: "เด็กชายวัยรุ่นเปลี่ยนโหมดมาพูดจริงจัง ชัดถ้อยชัดคำ น่าเชื่อถือ แต่ยังคงความเป็นเพื่อนผู้ชายคุยกัน ไม่ใช่ผู้ประกาศข่าว",
+    sparkle: "เด็กหนุ่มไทยเสียงสดใส ตื่นเต้น พลังบวก เฮฮาเหมือนเชียร์เพื่อนและสรุปของดีให้ฟังอย่างเป็นกันเอง",
+    deadpan: "เด็กชายวัยรุ่นสายหน้านิ่ง พูดเรียบๆ กวนประสาท เสียงต่ำลงนิดหน่อย ตบมุกสวนเพื่อนแบบไม่กะพริบตา",
+    dry: "เด็กหนุ่มเซ็งเบาๆ แห้งๆ ประชดเพื่อนหน้าตาย น้ำเสียงเหมือนถอนหายใจแล้วสวนกลับสั้นๆ คมๆ",
+    tired: "เด็กชายวัยรุ่นเหนื่อยใจ ถอนหายใจแบบปลงๆ พูดช้าลงนิดหน่อยเหมือนเพิ่งเถียงกับเพื่อนจนหมดแรง",
+    sketch_bw: "เด็กหนุ่มเล่าเรื่องดราม่าสุดเว่อร์แบบลุ้นระทึก โอเวอร์แอคติ้งนิดๆ สไตล์เล่าเรื่องขำๆ ให้เพื่อนผู้ชายฟัง",
   };
 
   function getSelectedTtsProvider() {
@@ -769,7 +771,7 @@
   }
 
   function getSelectedGeminiModel() {
-    return document.getElementById("tts-gemini-model")?.value || "gemini-2.5-flash-preview-tts";
+    return document.getElementById("tts-gemini-model")?.value || "gemini-3.8-flash-tts";
   }
 
   function getEffectiveGeminiKey() {
@@ -783,15 +785,15 @@
   function buildGeminiTtsPrompt(text, speaker, mood) {
     const persona =
       speaker === "host_b"
-        ? "ผู้ช่วยตบมุกสายชิล น้ำเสียงนิ่งแต่คม ตอบโต้เป็นธรรมชาติเหมือนเพื่อนสนิท"
-        : "นักเล่าเรื่องหลักสไตล์พอดแคสต์วัยรุ่นไทย เอนเนอร์จี้ดี เล่าสนุก ฟังเพลิน ไม่แข็งทื่อ";
+        ? "เด็กชายวัยรุ่นไทยอายุ 15-16 ปี (ผู้ชายเท่านั้น ห้ามใช้เสียงผู้หญิง) สายกวนหน้านิ่ง ชอบเถียงกลับและตบมุกสวนเพื่อนสนิทแบบธรรมชาติ ห้ามอ่านราบเรียบเหมือนหุ่นยนต์หรือผู้ประกาศข่าว"
+        : "เด็กชายวัยรุ่นไทยอายุ 15-16 ปี (ผู้ชายเท่านั้น ห้ามใช้เสียงผู้หญิง) สายขี้โวยวาย ปากไว เอนเนอร์จี้สูง เหมือนกำลังเถียงและเม้าท์เรื่องมันส์ๆ กับเพื่อนผู้ชายข้างโต๊ะ ห้ามอ่านราบเรียบ";
     const note =
       GEMINI_MOOD_NOTES[mood] ||
-      "น้ำเสียงเป็นธรรมชาติ สนุกสนาน ชวนฟังเหมือนจัดรายการพอดแคสต์คู่หู";
+      "เด็กชายวัยรุ่น 2 คนกำลังเถียงกันและตบมุกกันอย่างสนุกสนาน เป็นธรรมชาติเหมือนคนจริง";
     return (
       `คำแนะนำการแสดง (ห้ามอ่านออกเสียงส่วนนี้): บทบาทของคุณคือ${persona} ` +
       `อารมณ์ฉากนี้คือ: ${note} ` +
-      `จงออกเสียงอ่านเฉพาะประโยคบทพูดภาษาไทยด้านล่างให้สมจริง เป็นธรรมชาติ เหมือนคนพูดจริงๆ:\n\n${String(text || "").trim()}`
+      `จงออกเสียงอ่านเฉพาะประโยคบทพูดภาษาไทยด้านล่างให้สมจริง เต็มอารมณ์ เหมือนเด็กผู้ชาย 2 คนเถียงกันจริงๆ:\n\n${String(text || "").trim()}`
     );
   }
 
@@ -830,7 +832,7 @@
       : sc.speaker === "host_b"
       ? "Charon"
       : "Puck";
-    const modelId = (model || "gemini-2.5-flash-preview-tts").trim();
+    const modelId = (model || "gemini-3.8-flash-tts").trim();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
     const prompt = buildGeminiTtsPrompt(sc.dialogue, sc.speaker, sc.mood || "cheeky");
 
@@ -924,12 +926,12 @@
       }
     } else {
       if (GEMINI_VOICE_SET.has(ha.voice)) {
-        ha.voice = "th-TH-NiwatNeural";
-        if (hostASel) hostASel.value = "th-TH-NiwatNeural";
+        ha.voice = "th-TH-NiwatNeural#boy1";
+        if (hostASel) hostASel.value = "th-TH-NiwatNeural#boy1";
       }
       if (GEMINI_VOICE_SET.has(hb.voice)) {
-        hb.voice = "th-TH-PremwadeeNeural";
-        if (hostBSel) hostBSel.value = "th-TH-PremwadeeNeural";
+        hb.voice = "th-TH-NiwatNeural#boy2";
+        if (hostBSel) hostBSel.value = "th-TH-NiwatNeural#boy2";
       }
     }
   }

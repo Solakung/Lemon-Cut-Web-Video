@@ -174,7 +174,7 @@ def main():
     parser.add_argument("--end", type=int, default=245, help="1-based end scene index (default: 245)")
     parser.add_argument("--host-a", default="Puck", help="Gemini voice for host_a (default: Puck)")
     parser.add_argument("--host-b", default="Charon", help="Gemini voice for host_b (default: Charon)")
-    parser.add_argument("--model", default="gemini-2.5-flash-preview-tts", help="Gemini TTS model ID")
+    parser.add_argument("--model", default="gemini-3.8-flash-tts", help="Gemini TTS model ID")
     parser.add_argument("--concurrency", type=int, default=2, help="Parallel requests (default: 2)")
     parser.add_argument("--delay", type=float, default=0.6, help="Delay seconds after each call (default: 0.6)")
     parser.add_argument("--force", action="store_true", help="Re-synthesize scenes even if already marked done")
