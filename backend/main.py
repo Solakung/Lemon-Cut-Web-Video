@@ -120,8 +120,13 @@ def get_catalog():
     sfx = sorted(p.stem for p in (ASSETS_DIR / "sfx").glob("*.wav"))
     templates = [
         {
+            "id": "lemon_cut_hiv_30min",
+            "title": "ฉบับเต็ม 45 นาที (18 องก์ • 245 ฉาก • รวม 9 องก์เดิม + STI/Roleplay/Quiz 15 ข้อ)",
+            "theme": "storytime",
+        },
+        {
             "id": "lemon_cut_hiv_9acts",
-            "title": "คลิปต้นฉบับของคุณ: Lemon-Cut 9 องก์ (85 ฉาก • อนามัยเจริญพันธุ์ & HIV)",
+            "title": "คลิปต้นฉบับเดิม: Lemon-Cut 9 องก์ (85 ฉาก • อนามัยเจริญพันธุ์ & HIV)",
             "theme": "storytime",
         },
         {

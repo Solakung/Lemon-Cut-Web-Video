@@ -36,8 +36,14 @@
       <a href="/legacy" target="_blank" class="btn btn-sm" title="เปิดไฟล์ต้นฉบับ index.html">เวอร์ชันเดิม</a>
 
       <select id="export-res-select" class="btn btn-sm" aria-label="ความละเอียดวิดีโอ">
-        <option value="720p" selected>HD 720p (เร็ว)</option>
+        <option value="720p" selected>HD 720p</option>
         <option value="1080p">Full HD 1080p</option>
+      </select>
+
+      <select id="export-fps-select" class="btn btn-sm" aria-label="เฟรมเรตวิดีโอ">
+        <option value="15">15 fps (เร็วสุด 30+ นาที)</option>
+        <option value="24" selected>24 fps (แอนิเมชันแนะนำ)</option>
+        <option value="30">30 fps (ลื่นพิเศษ)</option>
       </select>
 
       <button id="btn-render-mp4" class="btn btn-primary" type="button">

@@ -543,6 +543,7 @@
     pausePreview();
     const btn = document.getElementById("btn-render-mp4");
     const resChoice = document.getElementById("export-res-select").value;
+    const fpsChoice = Number(document.getElementById("export-fps-select")?.value || 24);
     btn.disabled = true;
     btn.textContent = "กำลังเรนเดอร์...";
 
@@ -560,7 +561,7 @@
           project: state.project,
           resolution: resChoice,
           aspectRatio: state.project.aspectRatio || "16:9",
-          fps: 30,
+          fps: fpsChoice,
           ttsProvider: "edge",
           includeSrt: true,
         }),
@@ -952,8 +953,8 @@
   async function init() {
     bindEvents();
     await fetchCatalog();
-    // Load the user's full original 9-act (85 scenes) project by default!
-    await loadTemplate("lemon_cut_hiv_9acts");
+    // Load the full 18-Act 45-minute master edition (includes all 85 original scenes!) by default
+    await loadTemplate("lemon_cut_hiv_30min");
     requestAnimationFrame(tick);
   }
 
