@@ -1,10 +1,8 @@
 /**
- * Lemon-Cut NotebookLM Studio — Frontend Application Controller.
- * Connects:
- *   - Source ingestion (PDF/TXT upload, Topic, Gemini/OpenAI/Built-in 2-host script generator)
- *   - Storyboard & Scene Editor (live preview sync, custom image upload, sprite & SFX selector)
- *   - Audio Preview Engine (real synthesized per-scene MP3s + live looping BGM with ducking + SFX WAVs)
- *   - Background FFmpeg MP4 + SRT export with real-time progress polling & inline playback
+ * Lemon-Cut NotebookLM Studio — Dual-Mode Frontend Controller.
+ * Works seamlessly in TWO environments automatically:
+ *   1. Full Backend Mode (./start.sh / FastAPI): Edge Neural Thai TTS + PDF Extract + FFmpeg Multi-Worker .MP4 & .SRT Export
+ *   2. Static Web Mode (GitHub Pages): Full 18-Act (45-min) v3 Studio, relative static templates/sprites/BGM/SFX, Thai Web Speech fallback, local image/BGM object URLs, client-side script generator, & in-browser .WebM recording!
  */
 (function () {
   "use strict";
@@ -13,7 +11,46 @@
   const ctx = canvas.getContext("2d");
   const assetCache = window.LemonRenderer.createAssetCache();
 
+  const STATIC_CATALOG = {
+    sprites: [
+      "jued_point", "jued_tea", "protag_cheeky", "protag_dry", "protag_serious", "protag_shock",
+      "prop_blood_test", "prop_calendar_x", "prop_clinic", "prop_clock72", "prop_condom_ok",
+      "prop_condom_x2", "prop_consent", "prop_deco_corner", "prop_deco_lemon", "prop_detective",
+      "prop_dual_shield", "prop_emergency_pill", "prop_fluids", "prop_hotline", "prop_hotpot",
+      "prop_hygiene", "prop_implant", "prop_injection", "prop_iud", "prop_lube",
+      "prop_mental_1323", "prop_mood", "prop_mosquito", "prop_mother_baby", "prop_needle_ban",
+      "prop_patch", "prop_pill_pack", "prop_potion", "prop_prep", "prop_qbox",
+      "prop_school_star", "prop_sextortion", "prop_shield", "prop_sterilize_lock",
+      "prop_stop", "prop_toilet", "prop_uu", "prop_virus", "prop_wallet", "prop_window"
+    ],
+    bgms: [
+      { id: "auto_mood", label: "สลับเพลงอัตโนมัติตามอารมณ์องก์ (แนะนำ!)", url: "assets/bgm/upbeat_indie.wav" },
+      { id: "upbeat_indie", label: "Upbeat Indie Storytime (Lemon-Cut)", url: "assets/bgm/upbeat_indie.wav" },
+      { id: "lofi_study", label: "Warm Lo-Fi Study (NotebookLM)", url: "assets/bgm/lofi_study.wav" },
+      { id: "quiz_gameshow", label: "Quiz Game Show Groove (สนุกตื่นเต้น)", url: "assets/bgm/quiz_gameshow.wav" },
+      { id: "cyber_tension", label: "Cyber / Mystery Pulse (จริงจังลุ้นระทึก)", url: "assets/bgm/cyber_tension.wav" },
+      { id: "calm_explainer", label: "Calm Documentary Explainer", url: "assets/bgm/calm_explainer.wav" },
+      { id: "none", label: "ไม่ใส่เพลงพื้นหลัง", url: "" }
+    ],
+    sfx: [
+      "whoosh", "pop", "chime", "boom", "rimshot", "cricket",
+      "scratch", "slap", "siren", "alarm", "rpg", "tbc", "countdown", "fanfare"
+    ],
+    voices: [
+      { id: "th-TH-NiwatNeural", label: "นิวัฒน์ (ชาย • ชัดเจน เป็นธรรมชาติ)" },
+      { id: "th-TH-PremwadeeNeural", label: "เปรมวดี (หญิง • สดใส อ่านลื่น)" },
+      { id: "en-US-AndrewNeural", label: "Andrew (English • Male Podcast)" },
+      { id: "en-US-AvaNeural", label: "Ava (English • Female Podcast)" }
+    ],
+    templates: [
+      { id: "lemon_cut_hiv_30min", title: "ฉบับเต็ม 45 นาที (18 องก์ • 245 ฉาก • รวม 9 องก์เดิม + STI/Roleplay/Quiz 15 ข้อ)", theme: "storytime" },
+      { id: "lemon_cut_hiv_9acts", title: "คลิปต้นฉบับเดิม: Lemon-Cut 9 องก์ (85 ฉาก • อนามัยเจริญพันธุ์ & HIV)", theme: "storytime" },
+      { id: "notebooklm_ai_overview", title: "ตัวอย่างสั้น NotebookLM Overview (5 ฉาก • ทดสอบเรนเดอร์เร็ว)", theme: "notebooklm" }
+    ]
+  };
+
   const state = {
+    backendOnline: false,
     catalog: null,
     project: null,
     selectedSceneIdx: 0,
@@ -26,11 +63,19 @@
     sfxAudio: new Audio(),
     renderingJobId: null,
     pollTimer: null,
+    browserRecorder: null,
+    browserRecChunks: [],
   };
 
   state.bgmAudio.loop = true;
 
   // ==================== HELPERS ====================
+
+  function normalizeRelUrl(u) {
+    if (!u) return "";
+    if (u.startsWith("http://") || u.startsWith("https://") || u.startsWith("blob:") || u.startsWith("data:")) return u;
+    return u.replace(/^\/+/, "");
+  }
 
   function showToast(msg, duration = 3200) {
     const el = document.getElementById("toast");
@@ -51,12 +96,23 @@
     return window.LemonRenderer.computeTimeline(state.project || { scenes: [] });
   }
 
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   // ==================== AUDIO PREVIEW ENGINE ====================
 
   function stopPreviewAudio() {
     state.voAudio.pause();
     state.bgmAudio.pause();
     state.sfxAudio.pause();
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
     state.activeAudioSceneIdx = -1;
   }
 
@@ -75,7 +131,7 @@
     if (!trackId || trackId === "none" || !state.catalog) return "";
     const resolvedId = trackId === "auto_mood" ? pickMoodBgmId(sc) : trackId;
     const found = state.catalog.bgms.find((b) => b.id === resolvedId);
-    return found ? found.url : "";
+    return found ? normalizeRelUrl(found.url) : "";
   }
 
   function syncPreviewAudioForScene(entry, localT) {
@@ -91,7 +147,7 @@
       if (!state.bgmAudio.src.endsWith(bgmUrl)) {
         state.bgmAudio.src = bgmUrl;
       }
-      const speaking = sc.audioUrl && !state.voAudio.paused;
+      const speaking = (sc.audioUrl && !state.voAudio.paused) || ("speechSynthesis" in window && window.speechSynthesis.speaking);
       state.bgmAudio.volume = Math.max(0, Math.min(1, speaking ? duckedVol : baseVol));
       if (state.bgmAudio.paused) {
         state.bgmAudio.play().catch(() => {});
@@ -104,24 +160,37 @@
     if (state.activeAudioSceneIdx !== entry.index) {
       state.activeAudioSceneIdx = entry.index;
 
-      // SFX
-      if (state.project.sfxEnabled && sc.fx && sc.fx !== "none" && localT < 0.25) {
-        state.sfxAudio.src = `/assets/sfx/${sc.fx}.wav`;
+      // Smart SFX override for Quiz Show
+      let fxName = sc.fx;
+      const tUp = String(sc.title || "").toUpperCase();
+      if (tUp.includes("QUIZ #")) fxName = "countdown";
+      else if (String(sc.title || "").includes("เฉลย #")) fxName = "fanfare";
+
+      if (state.project.sfxEnabled && fxName && fxName !== "none" && localT < 0.35) {
+        state.sfxAudio.src = `assets/sfx/${fxName}.wav`;
         state.sfxAudio.volume = 0.42;
         state.sfxAudio.currentTime = 0;
         state.sfxAudio.play().catch(() => {});
       }
 
-      // Voiceover MP3 (if synthesized)
+      // Voiceover MP3 (Backend Edge TTS) OR Browser Thai Web Speech fallback (GitHub Pages)
       if (sc.audioUrl) {
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
         state.voAudio.pause();
-        state.voAudio.src = sc.audioUrl;
+        state.voAudio.src = normalizeRelUrl(sc.audioUrl);
         state.voAudio.volume = 1.0;
-        const seekTo = Math.max(0, localT - 0.06);
-        state.voAudio.currentTime = seekTo;
+        state.voAudio.currentTime = Math.max(0, localT - 0.06);
         state.voAudio.play().catch(() => {});
-      } else {
+      } else if ("speechSynthesis" in window && sc.dialogue) {
         state.voAudio.pause();
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(sc.dialogue);
+          u.lang = "th-TH";
+          u.rate = sc.speaker === "host_b" ? 1.05 : 1.12;
+          u.pitch = sc.speaker === "host_b" ? 0.85 : 1.08;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
       }
     }
   }
@@ -200,6 +269,9 @@
       if (state.globalTime >= tl.totalDuration) {
         state.globalTime = tl.totalDuration;
         pausePreview();
+        if (state.browserRecorder && state.browserRecorder.state === "recording") {
+          stopBrowserWebMRecording();
+        }
       }
     }
     renderNow();
@@ -252,7 +324,7 @@
         const pct = (e.duration / tl.totalDuration) * 100;
         const col = e.scene.speaker === "host_b" ? hostBColor : hostAColor;
         const activeCls = e.index === state.selectedSceneIdx ? "active" : "";
-        return `<div class="scene-strip-seg ${activeCls}" data-idx="${e.index}" style="width:${pct}%; background:${col}" title="ฉาก #${e.index + 1}: ${e.scene.title || ""}"></div>`;
+        return `<div class="scene-strip-seg ${activeCls}" data-idx="${e.index}" style="width:${pct}%; background:${col}" title="ฉาก #${e.index + 1}: ${escapeHtml(e.scene.title || "")}"></div>`;
       })
       .join("");
 
@@ -358,7 +430,7 @@
     document.getElementById("host-b-rate").value = hb.rate || "+4%";
     document.getElementById("host-b-pitch").value = hb.pitch || "+0Hz";
 
-    document.getElementById("bgm-select").value = state.project.bgm?.track || "lofi_study";
+    document.getElementById("bgm-select").value = state.project.bgm?.track || "auto_mood";
     const vol = Number(state.project.bgm?.volume ?? 0.22);
     document.getElementById("bgm-volume").value = String(vol);
     document.getElementById("bgm-vol-label").textContent = `${Math.round(vol * 100)}%`;
@@ -367,21 +439,24 @@
     document.getElementById("toggle-subs").checked = state.project.subtitlesEnabled !== false;
   }
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  // ==================== API ACTIONS ====================
+  // ==================== CATALOG & DUAL-MODE DETECTION ====================
 
   async function fetchCatalog() {
-    const res = await fetch("/api/catalog");
-    state.catalog = await res.json();
+    try {
+      const res = await fetch("api/catalog");
+      if (!res.ok) throw new Error("Static mode");
+      const ct = res.headers.get("content-type") || "";
+      if (!ct.includes("application/json")) throw new Error("Static mode");
+      state.catalog = await res.json();
+      state.backendOnline = true;
+    } catch (e) {
+      state.backendOnline = false;
+      state.catalog = JSON.parse(JSON.stringify(STATIC_CATALOG));
+      document.getElementById("export-stage-label").textContent =
+        'โหมดเว็บ GitHub Pages: กด "อัดวิดีโอ (.WebM)" ได้เลย หรือรัน ./start.sh บนเครื่องเพื่อเรนเดอร์ .MP4 + เสียงพากย์ไทย Neural ผ่าน FFmpeg';
+      document.getElementById("btn-render-mp4").querySelector("span").textContent = "อัดวิดีโอ (.WebM)";
+    }
 
-    // Populate templates
     const tList = document.getElementById("template-list");
     tList.innerHTML = state.catalog.templates
       .map(
@@ -397,23 +472,19 @@
       b.addEventListener("click", () => loadTemplate(b.dataset.tpl));
     });
 
-    // Populate props
     const propSel = document.getElementById("ed-prop");
     propSel.innerHTML = state.catalog.sprites
       .filter((s) => s.startsWith("prop_"))
       .map((s) => `<option value="${s}">${s.replace("prop_", "")}</option>`)
       .join("");
 
-    // Populate SFX
     const fxSel = document.getElementById("ed-fx");
     fxSel.innerHTML = `<option value="none">ไม่มีเสียงเอฟเฟกต์</option>` + state.catalog.sfx.map((s) => `<option value="${s}">${s}</option>`).join("");
 
-    // Populate Voices
     const vHtml = state.catalog.voices.map((v) => `<option value="${v.id}">${v.label}</option>`).join("");
     document.getElementById("host-a-voice").innerHTML = vHtml;
     document.getElementById("host-b-voice").innerHTML = vHtml;
 
-    // Populate BGM
     refreshBgmDropdown();
   }
 
@@ -424,26 +495,96 @@
 
   async function loadTemplate(id) {
     try {
-      const res = await fetch(`/api/templates/${id}`);
+      const url = state.backendOnline ? `api/templates/${id}` : `templates/${id}.json`;
+      const res = await fetch(url);
       if (!res.ok) throw new Error("โหลดเทมเพลตไม่สำเร็จ");
       const proj = await res.json();
-      await loadProject(proj, `โหลดเทมเพลต "${proj.title}" แล้ว (${proj.scenes.length} ฉาก)`);
+      await loadProject(proj, `โหลด "${proj.title}" แล้ว (${proj.scenes.length} ฉาก)`);
     } catch (e) {
       showToast(e.message);
     }
   }
 
+  // ==================== CLIENT-SIDE FALLBACK GENERATOR (FOR GITHUB PAGES) ====================
+
+  function buildClientSideScenes(topic, sourceText, style, count) {
+    const raw = (sourceText || topic || "").trim();
+    const chunks = raw
+      .split(/\n{2,}|\n/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 6);
+    const items = chunks.length ? chunks : [topic || "หัวข้อสรุปความรู้"];
+    const props = ["prop_school_star", "prop_shield", "prop_qbox", "prop_uu", "prop_consent", "prop_clinic", "prop_detective"];
+    const out = [];
+    const target = Math.max(3, Math.min(count, Math.max(items.length + 2, 6)));
+
+    for (let i = 0; i < target; i++) {
+      const body = items[i % items.length];
+      const sp = i % 2 === 0 ? "host_a" : "host_b";
+      const dialogue =
+        i === 0
+          ? `มาดูเรื่อง ${topic || body.slice(0, 32)} กันครับ ประเด็นสำคัญคือ ${body.slice(0, 110)}`
+          : sp === "host_b"
+          ? `เสริมตรงนี้เลยเพื่อน! ${body.slice(0, 125)}`
+          : `ประเด็นต่อมาที่น่าสนใจมากคือ ${body.slice(0, 125)}`;
+      out.push({
+        id: `scene_gen_${i + 1}`,
+        act: 1,
+        chapter: `บทเพิ่ม: ${(topic || "เนื้อหาใหม่").slice(0, 22)}`,
+        speaker: sp,
+        speakerName: sp === "host_b" ? state.project?.hosts?.host_b?.name || "ไอ้จืด" : state.project?.hosts?.host_a?.name || "ตัวเอก",
+        dialogue,
+        title: body.slice(0, 40),
+        bullets: [body.slice(0, 52), body.slice(52, 104) || "สรุปประเด็นสำคัญเพื่อนำไปใช้จริง"],
+        popText: `POINT #${i + 1}`,
+        keyStat: `ประเด็นที่ ${i + 1}`,
+        mood: sp === "host_b" ? "deadpan" : "cheeky",
+        cam: style === "storytime" ? "bounce" : "still",
+        fx: sp === "host_b" ? "rimshot" : "pop",
+        prop: props[i % props.length],
+        bg: sp === "host_b" ? "#FFFDF5" : "#FFE135",
+        bg2: sp === "host_b" ? "#FEF9C3" : "#FACC15",
+        layout: i % 3 === 1 ? "stat" : "split",
+        duration: Math.max(4.5, Number((dialogue.length / 13.5 + 0.5).toFixed(2))),
+      });
+    }
+    return {
+      title: topic || items[0].slice(0, 44),
+      subtitle: "สร้างอัตโนมัติในเบราว์เซอร์",
+      theme: style === "storytime" ? "storytime" : "notebooklm",
+      hosts: state.project?.hosts,
+      bgm: state.project?.bgm || { track: "auto_mood", volume: 0.22, ducking: true },
+      sfxEnabled: true,
+      subtitlesEnabled: true,
+      scenes: out,
+    };
+  }
+
+  // ==================== API / DUAL-MODE ACTIONS ====================
+
   async function handleFileUpload(file) {
     if (!file) return;
+    if (!state.backendOnline) {
+      if (file.name.toLowerCase().endsWith(".pdf")) {
+        showToast("การอ่านไฟล์ .PDF ต้องรันผ่านเซิร์ฟเวอร์ ./start.sh ครับ (บน GitHub Pages อัปโหลด .txt/.md ได้ทันที)");
+        return;
+      }
+      const text = await file.text();
+      document.getElementById("gen-source-text").value = text;
+      document.getElementById("source-char-count").textContent = `${text.length.toLocaleString()} ตัวอักษร`;
+      document.getElementById("file-status-text").textContent = `นำเข้า "${file.name}" สำเร็จ (${text.length.toLocaleString()} ตัวอักษร)`;
+      showToast(`นำเข้า ${file.name} สำเร็จ!`);
+      return;
+    }
+
     document.getElementById("file-status-text").textContent = `กำลังอ่านไฟล์ ${file.name}...`;
     const fd = new FormData();
     fd.append("file", file);
     try {
-      const res = await fetch("/api/extract-file", { method: "POST", body: fd });
+      const res = await fetch("api/extract-file", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "อ่านไฟล์ไม่สำเร็จ");
-      const ta = document.getElementById("gen-source-text");
-      ta.value = data.text;
+      document.getElementById("gen-source-text").value = data.text;
       document.getElementById("source-char-count").textContent = `${data.chars.toLocaleString()} ตัวอักษร`;
       if (!document.getElementById("gen-topic").value.trim()) {
         document.getElementById("gen-topic").value = file.name.replace(/\.[^.]+$/, "");
@@ -458,40 +599,52 @@
 
   async function handleGenerateScript() {
     const btn = document.getElementById("btn-generate-script");
-    const payload = {
-      sourceText: document.getElementById("gen-source-text").value.trim(),
-      topic: document.getElementById("gen-topic").value.trim(),
-      style: document.getElementById("gen-style").value,
-      targetScenes: Number(document.getElementById("gen-scenes").value),
-      provider: document.getElementById("llm-provider").value,
-      apiKey: document.getElementById("llm-api-key").value.trim() || null,
-      model: document.getElementById("llm-model").value.trim() || null,
-      apiBaseUrl: document.getElementById("llm-base-url").value.trim() || null,
-      hostAName: state.project?.hosts?.host_a?.name || "พี่นัท",
-      hostBName: state.project?.hosts?.host_b?.name || "น้องพลอย",
-    };
-    if (!payload.sourceText && !payload.topic) {
-      showToast("กรุณาใส่หัวข้อหรือวางเนื้อหา/อัปโหลด PDF ก่อนครับ");
+    const sourceText = document.getElementById("gen-source-text").value.trim();
+    const topic = document.getElementById("gen-topic").value.trim();
+    const style = document.getElementById("gen-style").value;
+    const targetScenes = Number(document.getElementById("gen-scenes").value);
+    if (!sourceText && !topic) {
+      showToast("กรุณาใส่หัวข้อหรือวางเนื้อหา/อัปโหลดเอกสารก่อนครับ");
       return;
     }
 
     btn.disabled = true;
     btn.textContent = "กำลังสร้างบท 2 โฮสต์...";
     try {
-      const res = await fetch("/api/generate-script", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "สร้างสคริปต์ไม่สำเร็จ");
-      document.getElementById("gen-engine-info").textContent = `สร้างด้วย: ${data.engine}`;
+      let generatedProj;
+      let engineLabel = "Client-side Smart Summarizer (โหมดเว็บ)";
 
+      if (state.backendOnline) {
+        const res = await fetch("api/generate-script", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sourceText,
+            topic,
+            style,
+            targetScenes,
+            provider: document.getElementById("llm-provider").value,
+            apiKey: document.getElementById("llm-api-key").value.trim() || null,
+            model: document.getElementById("llm-model").value.trim() || null,
+            apiBaseUrl: document.getElementById("llm-base-url").value.trim() || null,
+            hostAName: state.project?.hosts?.host_a?.name || "ตัวเอก",
+            hostBName: state.project?.hosts?.host_b?.name || "ไอ้จืด",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "สร้างสคริปต์ไม่สำเร็จ");
+        generatedProj = data.project;
+        engineLabel = data.engine;
+      } else {
+        generatedProj = buildClientSideScenes(topic, sourceText, style, targetScenes);
+      }
+
+      document.getElementById("gen-engine-info").textContent = `สร้างด้วย: ${engineLabel}`;
       const genMode = document.getElementById("gen-mode")?.value || "append";
       if (genMode === "append" && state.project && state.project.scenes.length > 0) {
         const prevCount = state.project.scenes.length;
         const maxAct = Math.max(1, ...state.project.scenes.map((s) => Number(s.act) || 1));
-        const newScenes = (data.project.scenes || []).map((sc, i) => ({
+        const newScenes = (generatedProj.scenes || []).map((sc, i) => ({
           ...sc,
           id: `scene_${String(prevCount + i + 1).padStart(3, "0")}`,
           act: maxAct + (Number(sc.act) || 1),
@@ -503,8 +656,8 @@
         selectScene(prevCount, true);
         showToast(`ต่อเพิ่มอีก ${newScenes.length} ฉากแล้ว (รวมทั้งหมด ${state.project.scenes.length} ฉาก)!`);
       } else {
-        await loadProject(data.project, `สร้างสคริปต์ ${data.project.scenes.length} ฉากเสร็จแล้ว! กำลังสร้างเสียงพากย์จริง...`);
-        await handleSynthesizeVoices(true);
+        await loadProject(generatedProj, `สร้างสคริปต์ ${generatedProj.scenes.length} ฉากเสร็จแล้ว!`);
+        if (state.backendOnline) await handleSynthesizeVoices(true);
       }
     } catch (e) {
       showToast(e.message);
@@ -516,6 +669,12 @@
 
   async function handleSynthesizeVoices(autoPlay = false) {
     if (!state.project || !state.project.scenes.length) return;
+    if (!state.backendOnline) {
+      showToast("บน GitHub Pages ใช้เสียงพากย์ไทยของเบราว์เซอร์อัตโนมัติ (กดเล่นได้เลย! หรือรัน ./start.sh เพื่อใช้เสียง Neural TTS)");
+      if (autoPlay) playPreview();
+      return;
+    }
+
     const btn1 = document.getElementById("btn-sync-voices");
     const btn2 = document.getElementById("btn-quick-sync");
     btn1.disabled = true;
@@ -524,7 +683,7 @@
     btn2.textContent = "กำลังซิงก์เสียง...";
 
     try {
-      const res = await fetch("/api/synthesize-voices", {
+      const res = await fetch("api/synthesize-voices", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project: state.project, ttsProvider: "edge" }),
@@ -550,8 +709,57 @@
     }
   }
 
+  // Browser-side .WebM recording fallback for GitHub Pages static mode
+  function startBrowserWebMRecording() {
+    if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+      showToast("เบราว์เซอร์นี้ไม่รองรับการอัดวิดีโออัตโนมัติ");
+      return;
+    }
+    const stream = canvas.captureStream(24);
+    const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+    state.browserRecChunks = [];
+    state.browserRecorder = new MediaRecorder(stream, { mimeType: mime });
+    state.browserRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) state.browserRecChunks.push(e.data);
+    };
+    state.browserRecorder.onstop = () => {
+      const blob = new Blob(state.browserRecChunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const vid = document.getElementById("rendered-video");
+      vid.src = url;
+      document.getElementById("btn-download-mp4").href = url;
+      document.getElementById("btn-download-mp4").download = `lemon_cut_v3_${Date.now()}.webm`;
+      document.getElementById("btn-download-mp4").textContent = "ดาวน์โหลดไฟล์ .WebM";
+      document.getElementById("btn-download-srt").style.display = "none";
+      document.getElementById("rendered-video-wrap").classList.add("visible");
+      document.getElementById("btn-render-mp4").querySelector("span").textContent = "อัดวิดีโอ (.WebM)";
+      document.getElementById("export-stage-label").textContent = "บันทึกวิดีโอ .WebM สำเร็จแล้ว! (หากต้องการไฟล์ .MP4 พร้อมเสียงพากย์ Neural TTS ให้รัน ./start.sh)";
+      showToast("บันทึกไฟล์วิดีโอ .WebM สำเร็จแล้ว!");
+    };
+    state.browserRecorder.start();
+    document.getElementById("btn-render-mp4").querySelector("span").textContent = "หยุดและบันทึก .WebM";
+    document.getElementById("export-stage-label").textContent = "กำลังอัดเฟรมวิดีโอ v3 จากหน้าจอ... กดปุ่มเดิมอีกครั้งเมื่อต้องการหยุดและบันทึก";
+    if (!state.playing) playPreview();
+  }
+
+  function stopBrowserWebMRecording() {
+    if (state.browserRecorder && state.browserRecorder.state === "recording") {
+      state.browserRecorder.stop();
+    }
+  }
+
   async function handleStartRenderMP4() {
     if (!state.project || !state.project.scenes.length) return;
+
+    if (!state.backendOnline) {
+      if (state.browserRecorder && state.browserRecorder.state === "recording") {
+        stopBrowserWebMRecording();
+      } else {
+        startBrowserWebMRecording();
+      }
+      return;
+    }
+
     pausePreview();
     const btn = document.getElementById("btn-render-mp4");
     const resChoice = document.getElementById("export-res-select").value;
@@ -566,7 +774,7 @@
     document.getElementById("export-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
 
     try {
-      const res = await fetch("/api/render", {
+      const res = await fetch("api/render", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -593,7 +801,7 @@
     clearInterval(state.pollTimer);
     state.pollTimer = setInterval(async () => {
       try {
-        const res = await fetch(`/api/render/${jobId}`);
+        const res = await fetch(`api/render/${jobId}`);
         const job = await res.json();
         document.getElementById("export-progress-fill").style.width = `${job.progress || 0}%`;
         document.getElementById("export-pct").textContent = `${job.progress || 0}%`;
@@ -612,11 +820,13 @@
           }
 
           const vid = document.getElementById("rendered-video");
-          vid.src = job.mp4Url;
-          document.getElementById("btn-download-mp4").href = job.mp4Url;
+          const mp4Url = normalizeRelUrl(job.mp4Url);
+          vid.src = mp4Url;
+          document.getElementById("btn-download-mp4").href = mp4Url;
+          document.getElementById("btn-download-mp4").textContent = "ดาวน์โหลดไฟล์ .MP4";
           document.getElementById("btn-download-mp4").download = `${(state.project.title || "lemon_cut").slice(0, 32)}.mp4`;
           if (job.srtUrl) {
-            document.getElementById("btn-download-srt").href = job.srtUrl;
+            document.getElementById("btn-download-srt").href = normalizeRelUrl(job.srtUrl);
             document.getElementById("btn-download-srt").style.display = "inline-flex";
           } else {
             document.getElementById("btn-download-srt").style.display = "none";
@@ -631,16 +841,13 @@
           btn.textContent = "เรนเดอร์ไฟล์ .MP4";
           showToast(`เรนเดอร์ไม่สำเร็จ: ${job.error}`, 5000);
         }
-      } catch (e) {
-        // ignore transient poll hiccup
-      }
+      } catch (e) {}
     }, 900);
   }
 
   // ==================== EVENT LISTENERS ====================
 
   function bindEvents() {
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.tab;
@@ -649,7 +856,6 @@
       });
     });
 
-    // Topbar
     document.getElementById("project-title-input").addEventListener("input", (e) => {
       if (state.project) {
         state.project.title = e.target.value;
@@ -685,23 +891,17 @@
 
     document.getElementById("btn-render-mp4").addEventListener("click", handleStartRenderMP4);
 
-    // Source Dropzone
     const dropzone = document.getElementById("file-dropzone");
     const fileInput = document.getElementById("file-input");
     dropzone.addEventListener("click", () => fileInput.click());
-    dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropzone.classList.add("dragover");
-    });
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
     dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
     dropzone.addEventListener("drop", (e) => {
       e.preventDefault();
       dropzone.classList.remove("dragover");
       if (e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]);
     });
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files[0]) handleFileUpload(e.target.files[0]);
-    });
+    fileInput.addEventListener("change", (e) => { if (e.target.files[0]) handleFileUpload(e.target.files[0]); });
 
     document.getElementById("gen-source-text").addEventListener("input", (e) => {
       document.getElementById("source-char-count").textContent = `${e.target.value.length.toLocaleString()} ตัวอักษร`;
@@ -709,7 +909,6 @@
 
     document.getElementById("btn-generate-script").addEventListener("click", handleGenerateScript);
 
-    // Scene Editor bindings
     const bindSceneField = (id, updater) => {
       const el = document.getElementById(id);
       const evt = el.tagName === "SELECT" ? "change" : "input";
@@ -726,46 +925,42 @@
     bindSceneField("ed-speaker", (sc, v) => {
       sc.speaker = v;
       sc.speakerName = v === "host_b" ? state.project.hosts.host_b.name : state.project.hosts.host_a.name;
-      sc.audioUrl = null; // mark for re-synthesis
-    });
-    bindSceneField("ed-chapter", (sc, v) => (sc.chapter = v));
-    bindSceneField("ed-dialogue", (sc, v) => {
-      sc.dialogue = v;
       sc.audioUrl = null;
     });
+    bindSceneField("ed-chapter", (sc, v) => (sc.chapter = v));
+    bindSceneField("ed-dialogue", (sc, v) => { sc.dialogue = v; sc.audioUrl = null; });
     bindSceneField("ed-title", (sc, v) => (sc.title = v));
-    bindSceneField("ed-bullets", (sc, v) => {
-      sc.bullets = v
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean);
-    });
+    bindSceneField("ed-bullets", (sc, v) => { sc.bullets = v.split("\n").map((s) => s.trim()).filter(Boolean); });
     bindSceneField("ed-keystat", (sc, v) => (sc.keyStat = v));
     bindSceneField("ed-poptext", (sc, v) => (sc.popText = v));
     bindSceneField("ed-prop", (sc, v) => {
       sc.prop = v;
-      assetCache.loadUrl(`/assets/sprites/${v}.png`).then(renderNow);
+      assetCache.loadUrl(`assets/sprites/${v}.png`).then(renderNow);
     });
     bindSceneField("ed-fx", (sc, v) => (sc.fx = v));
     bindSceneField("ed-mood", (sc, v) => (sc.mood = v));
     bindSceneField("ed-cam", (sc, v) => (sc.cam = v));
     bindSceneField("ed-layout", (sc, v) => (sc.layout = v));
 
-    // Scene custom image upload
     document.getElementById("ed-image-upload").addEventListener("change", async (e) => {
       const f = e.target.files[0];
       if (!f || !state.project) return;
-      const fd = new FormData();
-      fd.append("file", f);
-      const res = await fetch("/api/upload-media?kind=image", { method: "POST", body: fd });
-      const data = await res.json();
-      if (res.ok) {
-        const sc = state.project.scenes[state.selectedSceneIdx];
-        sc.customImageUrl = data.url;
-        await assetCache.loadUrl(data.url);
-        renderNow();
-        showToast("อัปโหลดภาพประกอบฉากนี้แล้ว!");
+      let imgUrl;
+      if (state.backendOnline) {
+        const fd = new FormData();
+        fd.append("file", f);
+        const res = await fetch("api/upload-media?kind=image", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) return;
+        imgUrl = normalizeRelUrl(data.url);
+      } else {
+        imgUrl = URL.createObjectURL(f);
       }
+      const sc = state.project.scenes[state.selectedSceneIdx];
+      sc.customImageUrl = imgUrl;
+      await assetCache.loadUrl(imgUrl);
+      renderNow();
+      showToast("อัปโหลดภาพประกอบฉากนี้แล้ว!");
     });
 
     document.getElementById("btn-clear-custom-img").addEventListener("click", () => {
@@ -777,14 +972,13 @@
       }
     });
 
-    // Add / Duplicate / Delete Scene
     document.getElementById("btn-add-scene").addEventListener("click", () => {
       if (!state.project) return;
       const nextIdx = state.project.scenes.length + 1;
       const sp = nextIdx % 2 === 0 ? "host_b" : "host_a";
       state.project.scenes.push({
         id: `scene_${String(nextIdx).padStart(3, "0")}`,
-        act: 1,
+        act: Math.max(1, ...state.project.scenes.map((s) => Number(s.act) || 1)),
         chapter: `ฉากใหม่ #${nextIdx}`,
         speaker: sp,
         speakerName: sp === "host_b" ? state.project.hosts.host_b.name : state.project.hosts.host_a.name,
@@ -797,10 +991,10 @@
         cam: "still",
         fx: "whoosh",
         prop: "prop_school_star",
-        bg: "#0F172A",
-        bg2: "#1E293B",
+        bg: "#FFE135",
+        bg2: "#FACC15",
         layout: "split",
-        duration: 4.0,
+        duration: 5.0,
       });
       renderSceneList();
       renderSceneStrip();
@@ -809,8 +1003,7 @@
 
     document.getElementById("btn-dup-scene").addEventListener("click", () => {
       if (!state.project || !state.project.scenes.length) return;
-      const cur = state.project.scenes[state.selectedSceneIdx];
-      const clone = JSON.parse(JSON.stringify(cur));
+      const clone = JSON.parse(JSON.stringify(state.project.scenes[state.selectedSceneIdx]));
       clone.id = `scene_${Date.now()}`;
       state.project.scenes.splice(state.selectedSceneIdx + 1, 0, clone);
       renderSceneList();
@@ -830,7 +1023,6 @@
       selectScene(state.selectedSceneIdx, true);
     });
 
-    // Audio Studio Controls
     const bindHost = (hostKey, field, id) => {
       const el = document.getElementById(id);
       const evt = el.tagName === "SELECT" ? "change" : "input";
@@ -838,14 +1030,10 @@
         if (!state.project) return;
         state.project.hosts[hostKey][field] = el.value;
         if (field === "name") {
-          state.project.scenes.forEach((sc) => {
-            if (sc.speaker === hostKey) sc.speakerName = el.value;
-          });
+          state.project.scenes.forEach((sc) => { if (sc.speaker === hostKey) sc.speakerName = el.value; });
           populateSceneEditor();
         } else {
-          state.project.scenes.forEach((sc) => {
-            if (sc.speaker === hostKey) sc.audioUrl = null;
-          });
+          state.project.scenes.forEach((sc) => { if (sc.speaker === hostKey) sc.audioUrl = null; });
         }
         renderNow();
       });
@@ -859,9 +1047,7 @@
     bindHost("host_b", "rate", "host-b-rate");
     bindHost("host_b", "pitch", "host-b-pitch");
 
-    document.getElementById("bgm-select").addEventListener("change", (e) => {
-      if (state.project) state.project.bgm.track = e.target.value;
-    });
+    document.getElementById("bgm-select").addEventListener("change", (e) => { if (state.project) state.project.bgm.track = e.target.value; });
     document.getElementById("bgm-volume").addEventListener("input", (e) => {
       const v = Number(e.target.value);
       document.getElementById("bgm-vol-label").textContent = `${Math.round(v * 100)}%`;
@@ -870,52 +1056,40 @@
     document.getElementById("bgm-upload").addEventListener("change", async (e) => {
       const f = e.target.files[0];
       if (!f || !state.project) return;
-      const fd = new FormData();
-      fd.append("file", f);
-      const res = await fetch("/api/upload-media?kind=bgm", { method: "POST", body: fd });
-      const data = await res.json();
-      if (res.ok) {
-        state.catalog.bgms.push({ id: data.id, label: `ไฟล์ของคุณ: ${data.filename}`, url: data.url });
-        refreshBgmDropdown();
-        state.project.bgm.track = data.id;
-        document.getElementById("bgm-select").value = data.id;
-        showToast("อัปโหลดเพลง BGM สำเร็จ!");
+      let bgmId, bgmUrl;
+      if (state.backendOnline) {
+        const fd = new FormData();
+        fd.append("file", f);
+        const res = await fetch("api/upload-media?kind=bgm", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) return;
+        bgmId = data.id;
+        bgmUrl = normalizeRelUrl(data.url);
+      } else {
+        bgmId = `local_${Date.now()}`;
+        bgmUrl = URL.createObjectURL(f);
       }
+      state.catalog.bgms.push({ id: bgmId, label: `ไฟล์ของคุณ: ${f.name}`, url: bgmUrl });
+      refreshBgmDropdown();
+      state.project.bgm.track = bgmId;
+      document.getElementById("bgm-select").value = bgmId;
+      showToast("อัปโหลดเพลง BGM สำเร็จ!");
     });
-    document.getElementById("toggle-ducking").addEventListener("change", (e) => {
-      if (state.project) state.project.bgm.ducking = e.target.checked;
-    });
-    document.getElementById("toggle-sfx").addEventListener("change", (e) => {
-      if (state.project) state.project.sfxEnabled = e.target.checked;
-    });
-    document.getElementById("toggle-subs").addEventListener("change", (e) => {
-      if (state.project) {
-        state.project.subtitlesEnabled = e.target.checked;
-        renderNow();
-      }
-    });
+    document.getElementById("toggle-ducking").addEventListener("change", (e) => { if (state.project) state.project.bgm.ducking = e.target.checked; });
+    document.getElementById("toggle-sfx").addEventListener("change", (e) => { if (state.project) state.project.sfxEnabled = e.target.checked; });
+    document.getElementById("toggle-subs").addEventListener("change", (e) => { if (state.project) { state.project.subtitlesEnabled = e.target.checked; renderNow(); } });
 
     document.getElementById("btn-sync-voices").addEventListener("click", () => handleSynthesizeVoices(false));
     document.getElementById("btn-quick-sync").addEventListener("click", () => handleSynthesizeVoices(true));
 
-    // Player Transport
     document.getElementById("play-overlay").addEventListener("click", playPreview);
     document.getElementById("canvas-wrap").addEventListener("click", (e) => {
-      if (e.target.id === "preview-canvas") {
-        if (state.playing) pausePreview();
-        else playPreview();
-      }
+      if (e.target.id === "preview-canvas") { if (state.playing) pausePreview(); else playPreview(); }
     });
-    document.getElementById("btn-play-pause").addEventListener("click", () => {
-      if (state.playing) pausePreview();
-      else playPreview();
-    });
+    document.getElementById("btn-play-pause").addEventListener("click", () => { if (state.playing) pausePreview(); else playPreview(); });
     document.getElementById("btn-prev-scene").addEventListener("click", () => selectScene(state.selectedSceneIdx - 1, true));
     document.getElementById("btn-next-scene").addEventListener("click", () => selectScene(state.selectedSceneIdx + 1, true));
-    document.getElementById("btn-restart").addEventListener("click", () => {
-      seekToTime(0);
-      playPreview();
-    });
+    document.getElementById("btn-restart").addEventListener("click", () => { seekToTime(0); playPreview(); });
     document.getElementById("scrubber").addEventListener("input", (e) => seekToTime(Number(e.target.value)));
 
     // Save / Load Project JSON
@@ -939,8 +1113,7 @@
       const f = e.target.files[0];
       if (!f) return;
       try {
-        const txt = await f.text();
-        const proj = JSON.parse(txt);
+        const proj = JSON.parse(await f.text());
         if (!proj.scenes || !Array.isArray(proj.scenes)) throw new Error("รูปแบบไฟล์โปรเจกต์ไม่ถูกต้อง");
         await loadProject(proj, `เปิดโปรเจกต์ "${proj.title}" (${proj.scenes.length} ฉาก) สำเร็จ!`);
       } catch (err) {
@@ -949,23 +1122,15 @@
       loadJsonInput.value = "";
     });
 
-    // Spacebar shortcut
     window.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        if (state.playing) pausePreview();
-        else playPreview();
-      }
+      if (e.code === "Space") { e.preventDefault(); if (state.playing) pausePreview(); else playPreview(); }
     });
   }
-
-  // ==================== BOOT ====================
 
   async function init() {
     bindEvents();
     await fetchCatalog();
-    // Load the full 18-Act 45-minute master edition (includes all 85 original scenes!) by default
     await loadTemplate("lemon_cut_hiv_30min");
     requestAnimationFrame(tick);
   }

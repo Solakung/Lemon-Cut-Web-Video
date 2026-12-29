@@ -66,13 +66,17 @@ def startup_init():
 OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
+TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 app.mount("/outputs", StaticFiles(directory=str(OUTPUTS_DIR)), name="outputs")
+app.mount("/frontend", StaticFiles(directory=str(FRONTEND_DIR)), name="frontend")
+app.mount("/templates", StaticFiles(directory=str(TEMPLATES_DIR)), name="templates")
 
 
 @app.get("/")
 def serve_studio():
-    return FileResponse(str(FRONTEND_DIR / "index.html"))
+    root_index = ROOT_DIR / "index.html"
+    return FileResponse(str(root_index if root_index.exists() else FRONTEND_DIR / "index.html"))
 
 
 @app.get("/render_frame.html")
@@ -96,10 +100,11 @@ def serve_app_js():
 
 
 @app.get("/legacy")
+@app.get("/legacy.html")
 def serve_legacy():
-    legacy = ROOT_DIR / "index.html"
+    legacy = ROOT_DIR / "legacy.html"
     if not legacy.exists():
-        raise HTTPException(status_code=404, detail="Legacy index.html not found")
+        raise HTTPException(status_code=404, detail="Legacy player not found")
     return FileResponse(str(legacy))
 
 

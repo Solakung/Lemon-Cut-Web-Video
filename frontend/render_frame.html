@@ -14,7 +14,8 @@
 </head>
 <body>
   <canvas id="render-canvas" width="1280" height="720"></canvas>
-  <script src="/renderer.js"></script>
+  <script>window.LEMON_ASSET_BASE = "/";</script>
+  <script src="/frontend/renderer.js"></script>
   <script>
     const canvas = document.getElementById("render-canvas");
     const ctx = canvas.getContext("2d");
@@ -34,7 +35,7 @@
       for (let i = 0; i < times.length; i++) {
         window.LemonRenderer.renderProjectFrame(ctx, currentProject, times[i], assetCache);
         const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
-        out.push(dataUrl.slice(23)); // strip "data:image/jpeg;base64,"
+        out.push(dataUrl.slice(23));
       }
       return out;
     };

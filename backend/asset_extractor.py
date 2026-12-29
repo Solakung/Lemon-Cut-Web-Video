@@ -15,7 +15,7 @@ import wave
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-LEGACY_HTML = ROOT_DIR / "index.html"
+LEGACY_HTML = ROOT_DIR / "legacy.html"
 SPRITES_DIR = ROOT_DIR / "assets" / "sprites"
 BGM_DIR = ROOT_DIR / "assets" / "bgm"
 SFX_DIR = ROOT_DIR / "assets" / "sfx"

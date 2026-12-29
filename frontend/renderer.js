@@ -13,6 +13,11 @@
 (function (global) {
   "use strict";
 
+  function assetUrl(rel) {
+    const base = typeof window !== "undefined" && window.LEMON_ASSET_BASE ? window.LEMON_ASSET_BASE : "";
+    return base + rel;
+  }
+
   const FONT_DISPLAY = '"Kanit", "Noto Sans Thai", "Loma", sans-serif';
   const FONT_BODY = '"Sarabun", "Noto Sans Thai", "Garuda", sans-serif';
   const FONT_MONO = '"Inter", "Noto Sans Thai", monospace';
@@ -114,17 +119,17 @@
 
     async function preloadProject(project) {
       const urls = new Set([
-        "/assets/sprites/protag_shock.png",
-        "/assets/sprites/protag_cheeky.png",
-        "/assets/sprites/protag_serious.png",
-        "/assets/sprites/protag_dry.png",
-        "/assets/sprites/jued_tea.png",
-        "/assets/sprites/jued_point.png",
-        "/assets/sprites/prop_deco_lemon.png",
-        "/assets/sprites/prop_deco_corner.png",
+        assetUrl("assets/sprites/protag_shock.png"),
+        assetUrl("assets/sprites/protag_cheeky.png"),
+        assetUrl("assets/sprites/protag_serious.png"),
+        assetUrl("assets/sprites/protag_dry.png"),
+        assetUrl("assets/sprites/jued_tea.png"),
+        assetUrl("assets/sprites/jued_point.png"),
+        assetUrl("assets/sprites/prop_deco_lemon.png"),
+        assetUrl("assets/sprites/prop_deco_corner.png"),
       ]);
       (project.scenes || []).forEach((sc) => {
-        if (sc.prop) urls.add(`/assets/sprites/${sc.prop}.png`);
+        if (sc.prop) urls.add(assetUrl(`assets/sprites/${sc.prop}.png`));
         if (sc.customImageUrl) urls.add(sc.customImageUrl);
       });
       await Promise.all(Array.from(urls).map((u) => loadUrl(u)));
@@ -246,13 +251,13 @@
     const sp = forceSpeaker || sc.speaker;
     if (sp === "host_b") {
       return sc.fx === "cricket" || sc.mood === "deadpan"
-        ? "/assets/sprites/jued_tea.png"
-        : "/assets/sprites/jued_point.png";
+        ? assetUrl("assets/sprites/jued_tea.png")
+        : assetUrl("assets/sprites/jued_point.png");
     }
-    if (sc.mood === "shock" || sc.mood === "panic" || sc.mood === "sketch_bw") return "/assets/sprites/protag_shock.png";
-    if (sc.mood === "serious") return "/assets/sprites/protag_serious.png";
-    if (sc.mood === "dry" || sc.mood === "tired") return "/assets/sprites/protag_dry.png";
-    return "/assets/sprites/protag_cheeky.png";
+    if (sc.mood === "shock" || sc.mood === "panic" || sc.mood === "sketch_bw") return assetUrl("assets/sprites/protag_shock.png");
+    if (sc.mood === "serious") return assetUrl("assets/sprites/protag_serious.png");
+    if (sc.mood === "dry" || sc.mood === "tired") return assetUrl("assets/sprites/protag_dry.png");
+    return assetUrl("assets/sprites/protag_cheeky.png");
   }
 
   // ==================== ANIMATED BACKGROUNDS & EMOTION PARTICLES ====================
@@ -642,7 +647,7 @@
       ctx.restore();
     }
 
-    const propImg = sc.prop ? cache.get(`/assets/sprites/${sc.prop}.png`) : null;
+    const propImg = sc.prop ? cache.get(assetUrl(`assets/sprites/${sc.prop}.png`)) : null;
     if (propImg && isPortrait) {
       const ps = 165 * unit;
       ctx.save();
@@ -901,7 +906,7 @@
 
   function drawVisualCardContent(ctx, x, y, w, h, sc, accent, progress, globalTime, cache) {
     const customImg = sc.customImageUrl ? cache.get(sc.customImageUrl) : null;
-    const propImg = sc.prop ? cache.get(`/assets/sprites/${sc.prop}.png`) : null;
+    const propImg = sc.prop ? cache.get(assetUrl(`assets/sprites/${sc.prop}.png`)) : null;
 
     ctx.save();
     drawRoundedRect(ctx, x, y, w, h, 16);
@@ -1508,7 +1513,7 @@
     // 4. Floating Prop + Sketchbook Info Card (opposite side of active speaker!)
     const panelCenterX = isPortrait ? w * 0.5 : mirror ? w * 0.29 : w * 0.69;
     const customImg = sc.customImageUrl ? cache.get(sc.customImageUrl) : null;
-    const propImg = customImg || (sc.prop ? cache.get(`/assets/sprites/${sc.prop}.png`) : null);
+    const propImg = customImg || (sc.prop ? cache.get(assetUrl(`assets/sprites/${sc.prop}.png`)) : null);
     const propX = isPortrait ? w * 0.76 : panelCenterX;
     const propY = isPortrait ? h * 0.33 : h * 0.30;
 
