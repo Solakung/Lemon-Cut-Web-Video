@@ -65,9 +65,37 @@
     pollTimer: null,
     browserRecorder: null,
     browserRecChunks: [],
+    audioCtx: null,
+    mediaDest: null,
+    audioWired: false,
   };
 
   state.bgmAudio.loop = true;
+  state.voAudio.crossOrigin = "anonymous";
+  state.bgmAudio.crossOrigin = "anonymous";
+  state.sfxAudio.crossOrigin = "anonymous";
+
+  function ensureWebAudioMixer() {
+    try {
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        state.audioCtx = new AC();
+        state.mediaDest = state.audioCtx.createMediaStreamDestination();
+      }
+      if (state.audioCtx.state === "suspended") {
+        state.audioCtx.resume().catch(() => {});
+      }
+      if (!state.audioWired) {
+        [state.voAudio, state.bgmAudio, state.sfxAudio].forEach((el) => {
+          const src = state.audioCtx.createMediaElementSource(el);
+          src.connect(state.audioCtx.destination);
+          if (state.mediaDest) src.connect(state.mediaDest);
+        });
+        state.audioWired = true;
+      }
+    } catch (e) {}
+  }
 
   // ==================== HELPERS ====================
 
@@ -199,6 +227,7 @@
 
   function playPreview() {
     if (!state.project || !state.project.scenes.length) return;
+    ensureWebAudioMixer();
     const tl = getTimeline();
     if (state.globalTime >= tl.totalDuration - 0.05 || (state.selectedSceneIdx === 0 && !state.playing && state.globalTime <= 2.2)) {
       state.globalTime = 0;
@@ -292,11 +321,53 @@
     populateAudioControls();
     renderSceneList();
     renderSceneStrip();
+    renderActJumpStrip();
+    updateVoiceStatusBadge();
     populateSceneEditor();
 
     await assetCache.preloadProject(proj);
     renderNow();
     if (toastMsg) showToast(toastMsg);
+  }
+
+  function updateVoiceStatusBadge() {
+    if (!state.project) return;
+    const total = state.project.scenes.length;
+    const ready = state.project.scenes.filter((s) => Boolean(s.audioUrl)).length;
+    const btnQuick = document.getElementById("btn-quick-sync");
+    const btnSync = document.getElementById("btn-sync-voices");
+    if (ready === total && total > 0) {
+      if (btnQuick) btnQuick.textContent = `✓ เสียงพากย์พร้อม (${ready}/${total})`;
+      if (btnSync) btnSync.textContent = `✓ เสียงพากย์ไทย Neural พร้อมครบ ${ready}/${total} ฉาก`;
+    } else {
+      if (btnQuick) btnQuick.textContent = `ซิงก์เสียงพากย์ (${ready}/${total})`;
+      if (btnSync) btnSync.textContent = state.backendOnline ? "สร้างเสียงพากย์จริงทุกฉาก" : `พร้อมแล้ว ${ready}/${total} ฉาก`;
+    }
+  }
+
+  function renderActJumpStrip() {
+    const el = document.getElementById("act-jump-strip");
+    if (!el || !state.project) return;
+    const acts = [];
+    const seen = new Set();
+    (state.project.scenes || []).forEach((sc, idx) => {
+      const a = Number(sc.act || 1);
+      if (!seen.has(a)) {
+        seen.add(a);
+        const short = String(sc.chapter || `องก์ ${a}`).replace(/^องก์\s*\d+\s*:\s*/, "").slice(0, 16);
+        acts.push({ act: a, idx, label: `องก์ ${a}`, title: sc.chapter || short });
+      }
+    });
+    const curAct = Number(state.project.scenes[state.selectedSceneIdx]?.act || 1);
+    el.innerHTML = acts
+      .map(
+        (item) =>
+          `<button class="act-pill ${item.act === curAct ? "active" : ""}" data-act="${item.act}" data-idx="${item.idx}" title="${escapeHtml(item.title)}" type="button">${item.label}</button>`
+      )
+      .join("");
+    el.querySelectorAll(".act-pill").forEach((btn) => {
+      btn.addEventListener("click", () => selectScene(Number(btn.dataset.idx), true));
+    });
   }
 
   function updateThemeButtons() {
@@ -372,6 +443,10 @@
     });
     document.querySelectorAll(".scene-strip-seg").forEach((el) => {
       el.classList.toggle("active", Number(el.dataset.idx) === state.selectedSceneIdx);
+    });
+    const curAct = Number(state.project?.scenes?.[state.selectedSceneIdx]?.act || 1);
+    document.querySelectorAll(".act-pill").forEach((el) => {
+      el.classList.toggle("active", Number(el.dataset.act) === curAct);
     });
   }
 
@@ -669,8 +744,15 @@
 
   async function handleSynthesizeVoices(autoPlay = false) {
     if (!state.project || !state.project.scenes.length) return;
+    const total = state.project.scenes.length;
+    const ready = state.project.scenes.filter((s) => Boolean(s.audioUrl)).length;
+
     if (!state.backendOnline) {
-      showToast("บน GitHub Pages ใช้เสียงพากย์ไทยของเบราว์เซอร์อัตโนมัติ (กดเล่นได้เลย! หรือรัน ./start.sh เพื่อใช้เสียง Neural TTS)");
+      if (ready === total) {
+        showToast(`✓ เสียงพากย์ไทย Neural จริงพร้อมครบทั้ง ${ready}/${total} ฉากแล้ว! กดเล่นพรีวิวได้เลยครับ`);
+      } else {
+        showToast(`มีเสียงพากย์จริงแล้ว ${ready}/${total} ฉาก (ฉากใหม่ที่เพิ่งเพิ่มจะใช้เสียงไทยเบราว์เซอร์อัตโนมัติ)`);
+      }
       if (autoPlay) playPreview();
       return;
     }
@@ -693,6 +775,7 @@
       state.project = data.project;
       renderSceneList();
       renderSceneStrip();
+      updateVoiceStatusBadge();
       renderNow();
       showToast(`ซิงก์เสียงพากย์ไทยจริงครบ ${state.project.scenes.length} ฉากแล้ว! (${data.totalDuration} วิ)`);
       if (autoPlay) {
@@ -704,21 +787,31 @@
     } finally {
       btn1.disabled = false;
       btn2.disabled = false;
-      btn1.textContent = "สร้างเสียงพากย์จริงทุกฉากเพื่อฟังพรีวิว";
-      btn2.textContent = "ซิงก์เสียงพากย์จริง";
+      updateVoiceStatusBadge();
     }
   }
 
-  // Browser-side .WebM recording fallback for GitHub Pages static mode
+  // Browser-side .WebM recording (captures Canvas + REAL Studio Voiceover MP3s + Auto-Mood BGM + SFX!)
   function startBrowserWebMRecording() {
     if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
       showToast("เบราว์เซอร์นี้ไม่รองรับการอัดวิดีโออัตโนมัติ");
       return;
     }
-    const stream = canvas.captureStream(24);
-    const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+    ensureWebAudioMixer();
+    const fpsChoice = Number(document.getElementById("export-fps-select")?.value || 24);
+    const vStream = canvas.captureStream(fpsChoice);
+    const tracks = [...vStream.getVideoTracks()];
+    if (state.mediaDest && state.mediaDest.stream.getAudioTracks().length) {
+      tracks.push(...state.mediaDest.stream.getAudioTracks());
+    }
+    const combined = new MediaStream(tracks);
+    const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+      ? "video/webm;codecs=vp9,opus"
+      : MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+      ? "video/webm;codecs=vp9"
+      : "video/webm";
     state.browserRecChunks = [];
-    state.browserRecorder = new MediaRecorder(stream, { mimeType: mime });
+    state.browserRecorder = new MediaRecorder(combined, { mimeType: mime });
     state.browserRecorder.ondataavailable = (e) => {
       if (e.data.size > 0) state.browserRecChunks.push(e.data);
     };
@@ -729,16 +822,16 @@
       vid.src = url;
       document.getElementById("btn-download-mp4").href = url;
       document.getElementById("btn-download-mp4").download = `lemon_cut_v3_${Date.now()}.webm`;
-      document.getElementById("btn-download-mp4").textContent = "ดาวน์โหลดไฟล์ .WebM";
+      document.getElementById("btn-download-mp4").textContent = "ดาวน์โหลดไฟล์ .WebM (พร้อมเสียงพากย์ + BGM)";
       document.getElementById("btn-download-srt").style.display = "none";
       document.getElementById("rendered-video-wrap").classList.add("visible");
       document.getElementById("btn-render-mp4").querySelector("span").textContent = "อัดวิดีโอ (.WebM)";
-      document.getElementById("export-stage-label").textContent = "บันทึกวิดีโอ .WebM สำเร็จแล้ว! (หากต้องการไฟล์ .MP4 พร้อมเสียงพากย์ Neural TTS ให้รัน ./start.sh)";
-      showToast("บันทึกไฟล์วิดีโอ .WebM สำเร็จแล้ว!");
+      document.getElementById("export-stage-label").textContent = "บันทึกวิดีโอ .WebM พร้อมเสียงพากย์จริง + BGM + SFX สำเร็จแล้ว!";
+      showToast("บันทึกไฟล์วิดีโอ .WebM พร้อมเสียงครบแล้ว!");
     };
     state.browserRecorder.start();
     document.getElementById("btn-render-mp4").querySelector("span").textContent = "หยุดและบันทึก .WebM";
-    document.getElementById("export-stage-label").textContent = "กำลังอัดเฟรมวิดีโอ v3 จากหน้าจอ... กดปุ่มเดิมอีกครั้งเมื่อต้องการหยุดและบันทึก";
+    document.getElementById("export-stage-label").textContent = "กำลังอัดวิดีโอ + เสียงพากย์ไทย Neural + BGM + SFX... กดปุ่มเดิมอีกครั้งเมื่อต้องการหยุดและบันทึก";
     if (!state.playing) playPreview();
   }
 

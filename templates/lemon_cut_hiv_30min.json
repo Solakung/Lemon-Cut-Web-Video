@@ -51,9 +51,9 @@
       "bg": "#ef4444",
       "bg2": "#0f172a",
       "layout": "split",
-      "duration": 6.1,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.548,
+      "audioUrl": "assets/voiceover/scene_001.mp3",
+      "audioDuration": 6.168
     },
     {
       "id": "scene_002",
@@ -77,9 +77,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 3.647,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 4.244,
+      "audioUrl": "assets/voiceover/scene_002.mp3",
+      "audioDuration": 3.864
     },
     {
       "id": "scene_003",
@@ -103,9 +103,9 @@
       "bg": "#ffe135",
       "bg2": "#fde047",
       "layout": "split",
-      "duration": 8.193,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.58,
+      "audioUrl": "assets/voiceover/scene_003.mp3",
+      "audioDuration": 7.2
     },
     {
       "id": "scene_004",
@@ -129,9 +129,9 @@
       "bg": "#f8fafc",
       "bg2": "#e2e8f0",
       "layout": "split",
-      "duration": 7.183,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.5,
+      "audioUrl": "assets/voiceover/scene_004.mp3",
+      "audioDuration": 6.12
     },
     {
       "id": "scene_005",
@@ -155,9 +155,9 @@
       "bg": "#bae6fd",
       "bg2": "#7dd3fc",
       "layout": "split",
-      "duration": 6.75,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.788,
+      "audioUrl": "assets/voiceover/scene_005.mp3",
+      "audioDuration": 6.408
     },
     {
       "id": "scene_006",
@@ -181,9 +181,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 3.214,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 3.884,
+      "audioUrl": "assets/voiceover/scene_006.mp3",
+      "audioDuration": 3.504
     },
     {
       "id": "scene_007",
@@ -207,9 +207,9 @@
       "bg": "#ccfbf1",
       "bg2": "#99f6e4",
       "layout": "split",
-      "duration": 8.121,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.908,
+      "audioUrl": "assets/voiceover/scene_007.mp3",
+      "audioDuration": 6.528
     },
     {
       "id": "scene_008",
@@ -233,9 +233,9 @@
       "bg": "#fb923c",
       "bg2": "#f97316",
       "layout": "split",
-      "duration": 5.667,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 5.66,
+      "audioUrl": "assets/voiceover/scene_008.mp3",
+      "audioDuration": 5.28
     },
     {
       "id": "scene_009",
@@ -259,9 +259,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 7.904,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.244,
+      "audioUrl": "assets/voiceover/scene_009.mp3",
+      "audioDuration": 6.864
     },
     {
       "id": "scene_010",
@@ -285,9 +285,9 @@
       "bg": "#ef4444",
       "bg2": "#b91c1c",
       "layout": "split",
-      "duration": 8.409,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.996,
+      "audioUrl": "assets/voiceover/scene_010.mp3",
+      "audioDuration": 8.616
     },
     {
       "id": "scene_011",
@@ -311,9 +311,9 @@
       "bg": "#1e293b",
       "bg2": "#0f172a",
       "layout": "split",
-      "duration": 7.688,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.268,
+      "audioUrl": "assets/voiceover/scene_011.mp3",
+      "audioDuration": 6.888
     },
     {
       "id": "scene_012",
@@ -337,9 +337,9 @@
       "bg": "#f8fafc",
       "bg2": "#e2e8f0",
       "layout": "split",
-      "duration": 8.049,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.084,
+      "audioUrl": "assets/voiceover/scene_012.mp3",
+      "audioDuration": 7.704
     },
     {
       "id": "scene_013",
@@ -363,9 +363,9 @@
       "bg": "#e0f2fe",
       "bg2": "#bae6fd",
       "layout": "split",
-      "duration": 6.173,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 5.876,
+      "audioUrl": "assets/voiceover/scene_013.mp3",
+      "audioDuration": 5.496
     },
     {
       "id": "scene_014",
@@ -389,9 +389,9 @@
       "bg": "#0f172a",
       "bg2": "#1e293b",
       "layout": "split",
-      "duration": 6.317,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.812,
+      "audioUrl": "assets/voiceover/scene_014.mp3",
+      "audioDuration": 6.432
     },
     {
       "id": "scene_015",
@@ -415,9 +415,9 @@
       "bg": "#ffe135",
       "bg2": "#facc15",
       "layout": "split",
-      "duration": 9.925,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.236,
+      "audioUrl": "assets/voiceover/scene_015.mp3",
+      "audioDuration": 8.856
     },
     {
       "id": "scene_016",
@@ -441,9 +441,9 @@
       "bg": "#fce7f3",
       "bg2": "#fbcfe8",
       "layout": "split",
-      "duration": 8.482,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.34,
+      "audioUrl": "assets/voiceover/scene_016.mp3",
+      "audioDuration": 6.96
     },
     {
       "id": "scene_017",
@@ -467,9 +467,9 @@
       "bg": "#ffffff",
       "bg2": "#f1f5f9",
       "layout": "split",
-      "duration": 7.471,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.028,
+      "audioUrl": "assets/voiceover/scene_017.mp3",
+      "audioDuration": 6.648
     },
     {
       "id": "scene_018",
@@ -493,9 +493,9 @@
       "bg": "#f59e0b",
       "bg2": "#ef4444",
       "layout": "split",
-      "duration": 7.038,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.148,
+      "audioUrl": "assets/voiceover/scene_018.mp3",
+      "audioDuration": 6.768
     },
     {
       "id": "scene_019",
@@ -519,9 +519,9 @@
       "bg": "#ede9fe",
       "bg2": "#ddd6fe",
       "layout": "split",
-      "duration": 10.43,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.132,
+      "audioUrl": "assets/voiceover/scene_019.mp3",
+      "audioDuration": 7.752
     },
     {
       "id": "scene_020",
@@ -545,9 +545,9 @@
       "bg": "#0f172a",
       "bg2": "#1e1b4b",
       "layout": "split",
-      "duration": 10.141,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.852,
+      "audioUrl": "assets/voiceover/scene_020.mp3",
+      "audioDuration": 8.472
     },
     {
       "id": "scene_021",
@@ -571,9 +571,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 5.379,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 5.636,
+      "audioUrl": "assets/voiceover/scene_021.mp3",
+      "audioDuration": 5.256
     },
     {
       "id": "scene_022",
@@ -597,9 +597,9 @@
       "bg": "#ffe135",
       "bg2": "#fde047",
       "layout": "split",
-      "duration": 9.636,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.092,
+      "audioUrl": "assets/voiceover/scene_022.mp3",
+      "audioDuration": 8.712
     },
     {
       "id": "scene_023",
@@ -623,9 +623,9 @@
       "bg": "#fed7aa",
       "bg2": "#fdba74",
       "layout": "split",
-      "duration": 8.337,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.844,
+      "audioUrl": "assets/voiceover/scene_023.mp3",
+      "audioDuration": 7.464
     },
     {
       "id": "scene_024",
@@ -649,9 +649,9 @@
       "bg": "#cbd5e1",
       "bg2": "#94a3b8",
       "layout": "split",
-      "duration": 9.203,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.812,
+      "audioUrl": "assets/voiceover/scene_024.mp3",
+      "audioDuration": 9.432
     },
     {
       "id": "scene_025",
@@ -675,9 +675,9 @@
       "bg": "#ccfbf1",
       "bg2": "#99f6e4",
       "layout": "split",
-      "duration": 6.75,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.572,
+      "audioUrl": "assets/voiceover/scene_025.mp3",
+      "audioDuration": 6.192
     },
     {
       "id": "scene_026",
@@ -701,9 +701,9 @@
       "bg": "#38bdf8",
       "bg2": "#0ea5e9",
       "layout": "split",
-      "duration": 10.574,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.948,
+      "audioUrl": "assets/voiceover/scene_026.mp3",
+      "audioDuration": 8.568
     },
     {
       "id": "scene_027",
@@ -727,9 +727,9 @@
       "bg": "#1e1b4b",
       "bg2": "#0f172a",
       "layout": "split",
-      "duration": 7.616,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.7,
+      "audioUrl": "assets/voiceover/scene_027.mp3",
+      "audioDuration": 7.32
     },
     {
       "id": "scene_028",
@@ -753,9 +753,9 @@
       "bg": "#991b1b",
       "bg2": "#7f1d1d",
       "layout": "split",
-      "duration": 7.038,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.628,
+      "audioUrl": "assets/voiceover/scene_028.mp3",
+      "audioDuration": 7.248
     },
     {
       "id": "scene_029",
@@ -779,9 +779,9 @@
       "bg": "#09090b",
       "bg2": "#18181b",
       "layout": "split",
-      "duration": 12.234,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.228,
+      "audioUrl": "assets/voiceover/scene_029.mp3",
+      "audioDuration": 10.848
     },
     {
       "id": "scene_030",
@@ -805,9 +805,9 @@
       "bg": "#ffffff",
       "bg2": "#f0fdf4",
       "layout": "split",
-      "duration": 7.399,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.364,
+      "audioUrl": "assets/voiceover/scene_030.mp3",
+      "audioDuration": 6.984
     },
     {
       "id": "scene_031",
@@ -831,9 +831,9 @@
       "bg": "#fef9c3",
       "bg2": "#fef08a",
       "layout": "split",
-      "duration": 9.203,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.86,
+      "audioUrl": "assets/voiceover/scene_031.mp3",
+      "audioDuration": 9.48
     },
     {
       "id": "scene_032",
@@ -857,9 +857,9 @@
       "bg": "#e0f2fe",
       "bg2": "#bae6fd",
       "layout": "split",
-      "duration": 9.203,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.676,
+      "audioUrl": "assets/voiceover/scene_032.mp3",
+      "audioDuration": 7.296
     },
     {
       "id": "scene_033",
@@ -883,9 +883,9 @@
       "bg": "#ea580c",
       "bg2": "#c2410c",
       "layout": "split",
-      "duration": 10.141,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.548,
+      "audioUrl": "assets/voiceover/scene_033.mp3",
+      "audioDuration": 9.168
     },
     {
       "id": "scene_034",
@@ -909,9 +909,9 @@
       "bg": "#fecaca",
       "bg2": "#fca5a5",
       "layout": "split",
-      "duration": 9.275,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.612,
+      "audioUrl": "assets/voiceover/scene_034.mp3",
+      "audioDuration": 8.232
     },
     {
       "id": "scene_035",
@@ -935,9 +935,9 @@
       "bg": "#ccfbf1",
       "bg2": "#99f6e4",
       "layout": "split",
-      "duration": 10.141,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.988,
+      "audioUrl": "assets/voiceover/scene_035.mp3",
+      "audioDuration": 10.608
     },
     {
       "id": "scene_036",
@@ -961,9 +961,9 @@
       "bg": "#ef4444",
       "bg2": "#dc2626",
       "layout": "split",
-      "duration": 10.935,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.58,
+      "audioUrl": "assets/voiceover/scene_036.mp3",
+      "audioDuration": 10.2
     },
     {
       "id": "scene_037",
@@ -987,9 +987,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 7.616,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.98,
+      "audioUrl": "assets/voiceover/scene_037.mp3",
+      "audioDuration": 6.6
     },
     {
       "id": "scene_038",
@@ -1013,9 +1013,9 @@
       "bg": "#ffe135",
       "bg2": "#fde047",
       "layout": "split",
-      "duration": 8.482,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.324,
+      "audioUrl": "assets/voiceover/scene_038.mp3",
+      "audioDuration": 7.944
     },
     {
       "id": "scene_039",
@@ -1039,9 +1039,9 @@
       "bg": "#ffffff",
       "bg2": "#f8fafc",
       "layout": "split",
-      "duration": 6.75,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.764,
+      "audioUrl": "assets/voiceover/scene_039.mp3",
+      "audioDuration": 6.384
     },
     {
       "id": "scene_040",
@@ -1065,9 +1065,9 @@
       "bg": "#1e293b",
       "bg2": "#0f172a",
       "layout": "split",
-      "duration": 8.77,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.396,
+      "audioUrl": "assets/voiceover/scene_040.mp3",
+      "audioDuration": 8.016
     },
     {
       "id": "scene_041",
@@ -1091,9 +1091,9 @@
       "bg": "#cbd5e1",
       "bg2": "#94a3b8",
       "layout": "split",
-      "duration": 8.193,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.636,
+      "audioUrl": "assets/voiceover/scene_041.mp3",
+      "audioDuration": 8.256
     },
     {
       "id": "scene_042",
@@ -1117,9 +1117,9 @@
       "bg": "#ffffff",
       "bg2": "#f1f5f9",
       "layout": "split",
-      "duration": 9.78,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.348,
+      "audioUrl": "assets/voiceover/scene_042.mp3",
+      "audioDuration": 10.968
     },
     {
       "id": "scene_043",
@@ -1143,9 +1143,9 @@
       "bg": "#facc15",
       "bg2": "#f59e0b",
       "layout": "split",
-      "duration": 7.111,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 5.996,
+      "audioUrl": "assets/voiceover/scene_043.mp3",
+      "audioDuration": 5.616
     },
     {
       "id": "scene_044",
@@ -1169,9 +1169,9 @@
       "bg": "#ccfbf1",
       "bg2": "#5eead4",
       "layout": "split",
-      "duration": 10.286,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.94,
+      "audioUrl": "assets/voiceover/scene_044.mp3",
+      "audioDuration": 10.56
     },
     {
       "id": "scene_045",
@@ -1195,9 +1195,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 6.533,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.332,
+      "audioUrl": "assets/voiceover/scene_045.mp3",
+      "audioDuration": 5.952
     },
     {
       "id": "scene_046",
@@ -1221,9 +1221,9 @@
       "bg": "#ffe135",
       "bg2": "#fde047",
       "layout": "split",
-      "duration": 9.348,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.292,
+      "audioUrl": "assets/voiceover/scene_046.mp3",
+      "audioDuration": 9.912
     },
     {
       "id": "scene_047",
@@ -1247,9 +1247,9 @@
       "bg": "#ef4444",
       "bg2": "#b91c1c",
       "layout": "split",
-      "duration": 8.482,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.7,
+      "audioUrl": "assets/voiceover/scene_047.mp3",
+      "audioDuration": 7.32
     },
     {
       "id": "scene_048",
@@ -1273,9 +1273,9 @@
       "bg": "#ffffff",
       "bg2": "#f8fafc",
       "layout": "split",
-      "duration": 7.76,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.108,
+      "audioUrl": "assets/voiceover/scene_048.mp3",
+      "audioDuration": 7.728
     },
     {
       "id": "scene_049",
@@ -1299,9 +1299,9 @@
       "bg": "#f97316",
       "bg2": "#ea580c",
       "layout": "split",
-      "duration": 11.007,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.22,
+      "audioUrl": "assets/voiceover/scene_049.mp3",
+      "audioDuration": 9.84
     },
     {
       "id": "scene_050",
@@ -1325,9 +1325,9 @@
       "bg": "#38bdf8",
       "bg2": "#0284c7",
       "layout": "split",
-      "duration": 9.708,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.244,
+      "audioUrl": "assets/voiceover/scene_050.mp3",
+      "audioDuration": 9.864
     },
     {
       "id": "scene_051",
@@ -1351,9 +1351,9 @@
       "bg": "#ffffff",
       "bg2": "#f1f5f9",
       "layout": "split",
-      "duration": 6.75,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.332,
+      "audioUrl": "assets/voiceover/scene_051.mp3",
+      "audioDuration": 5.952
     },
     {
       "id": "scene_052",
@@ -1377,9 +1377,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 6.533,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.092,
+      "audioUrl": "assets/voiceover/scene_052.mp3",
+      "audioDuration": 5.712
     },
     {
       "id": "scene_053",
@@ -1403,9 +1403,9 @@
       "bg": "#ef4444",
       "bg2": "#facc15",
       "layout": "split",
-      "duration": 10.43,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.124,
+      "audioUrl": "assets/voiceover/scene_053.mp3",
+      "audioDuration": 9.744
     },
     {
       "id": "scene_054",
@@ -1429,9 +1429,9 @@
       "bg": "#991b1b",
       "bg2": "#7f1d1d",
       "layout": "split",
-      "duration": 9.348,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.428,
+      "audioUrl": "assets/voiceover/scene_054.mp3",
+      "audioDuration": 9.048
     },
     {
       "id": "scene_055",
@@ -1455,9 +1455,9 @@
       "bg": "#e2e8f0",
       "bg2": "#cbd5e1",
       "layout": "split",
-      "duration": 8.698,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.612,
+      "audioUrl": "assets/voiceover/scene_055.mp3",
+      "audioDuration": 8.232
     },
     {
       "id": "scene_056",
@@ -1481,9 +1481,9 @@
       "bg": "#fef08a",
       "bg2": "#fde047",
       "layout": "split",
-      "duration": 8.987,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.452,
+      "audioUrl": "assets/voiceover/scene_056.mp3",
+      "audioDuration": 9.072
     },
     {
       "id": "scene_057",
@@ -1507,9 +1507,9 @@
       "bg": "#e0f2fe",
       "bg2": "#bae6fd",
       "layout": "split",
-      "duration": 10.358,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.78,
+      "audioUrl": "assets/voiceover/scene_057.mp3",
+      "audioDuration": 8.4
     },
     {
       "id": "scene_058",
@@ -1533,9 +1533,9 @@
       "bg": "#ccfbf1",
       "bg2": "#99f6e4",
       "layout": "split",
-      "duration": 8.915,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.804,
+      "audioUrl": "assets/voiceover/scene_058.mp3",
+      "audioDuration": 8.424
     },
     {
       "id": "scene_059",
@@ -1559,9 +1559,9 @@
       "bg": "#dbeafe",
       "bg2": "#93c5fd",
       "layout": "split",
-      "duration": 11.584,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.972,
+      "audioUrl": "assets/voiceover/scene_059.mp3",
+      "audioDuration": 11.592
     },
     {
       "id": "scene_060",
@@ -1585,9 +1585,9 @@
       "bg": "#fee2e2",
       "bg2": "#fecaca",
       "layout": "split",
-      "duration": 10.718,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.924,
+      "audioUrl": "assets/voiceover/scene_060.mp3",
+      "audioDuration": 11.544
     },
     {
       "id": "scene_061",
@@ -1611,9 +1611,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 12.162,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.244,
+      "audioUrl": "assets/voiceover/scene_061.mp3",
+      "audioDuration": 9.864
     },
     {
       "id": "scene_062",
@@ -1637,9 +1637,9 @@
       "bg": "#fce7f3",
       "bg2": "#fbcfe8",
       "layout": "split",
-      "duration": 11.729,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.9,
+      "audioUrl": "assets/voiceover/scene_062.mp3",
+      "audioDuration": 11.52
     },
     {
       "id": "scene_063",
@@ -1663,9 +1663,9 @@
       "bg": "#fef3c7",
       "bg2": "#fde68a",
       "layout": "split",
-      "duration": 11.224,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.9,
+      "audioUrl": "assets/voiceover/scene_063.mp3",
+      "audioDuration": 11.52
     },
     {
       "id": "scene_064",
@@ -1689,9 +1689,9 @@
       "bg": "#e0f2fe",
       "bg2": "#bae6fd",
       "layout": "split",
-      "duration": 12.739,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.54,
+      "audioUrl": "assets/voiceover/scene_064.mp3",
+      "audioDuration": 11.16
     },
     {
       "id": "scene_065",
@@ -1715,9 +1715,9 @@
       "bg": "#0f172a",
       "bg2": "#1e293b",
       "layout": "split",
-      "duration": 10.935,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.196,
+      "audioUrl": "assets/voiceover/scene_065.mp3",
+      "audioDuration": 9.816
     },
     {
       "id": "scene_066",
@@ -1741,9 +1741,9 @@
       "bg": "#d1fae5",
       "bg2": "#a7f3d0",
       "layout": "split",
-      "duration": 14.471,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 15.404,
+      "audioUrl": "assets/voiceover/scene_066.mp3",
+      "audioDuration": 15.024
     },
     {
       "id": "scene_067",
@@ -1767,9 +1767,9 @@
       "bg": "#fef3c7",
       "bg2": "#fde68a",
       "layout": "split",
-      "duration": 10.43,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.324,
+      "audioUrl": "assets/voiceover/scene_067.mp3",
+      "audioDuration": 10.944
     },
     {
       "id": "scene_068",
@@ -1793,9 +1793,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 9.059,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.436,
+      "audioUrl": "assets/voiceover/scene_068.mp3",
+      "audioDuration": 10.056
     },
     {
       "id": "scene_069",
@@ -1819,9 +1819,9 @@
       "bg": "#ef4444",
       "bg2": "#facc15",
       "layout": "split",
-      "duration": 9.78,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.38,
+      "audioUrl": "assets/voiceover/scene_069.mp3",
+      "audioDuration": 9.0
     },
     {
       "id": "scene_070",
@@ -1845,9 +1845,9 @@
       "bg": "#991b1b",
       "bg2": "#7f1d1d",
       "layout": "split",
-      "duration": 8.049,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.276,
+      "audioUrl": "assets/voiceover/scene_070.mp3",
+      "audioDuration": 7.896
     },
     {
       "id": "scene_071",
@@ -1871,9 +1871,9 @@
       "bg": "#fde047",
       "bg2": "#f59e0b",
       "layout": "split",
-      "duration": 8.482,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.964,
+      "audioUrl": "assets/voiceover/scene_071.mp3",
+      "audioDuration": 7.584
     },
     {
       "id": "scene_072",
@@ -1897,9 +1897,9 @@
       "bg": "#1e293b",
       "bg2": "#0f172a",
       "layout": "split",
-      "duration": 9.708,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.236,
+      "audioUrl": "assets/voiceover/scene_072.mp3",
+      "audioDuration": 8.856
     },
     {
       "id": "scene_073",
@@ -1923,9 +1923,9 @@
       "bg": "#dbeafe",
       "bg2": "#bfdbfe",
       "layout": "split",
-      "duration": 12.522,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.692,
+      "audioUrl": "assets/voiceover/scene_073.mp3",
+      "audioDuration": 12.312
     },
     {
       "id": "scene_074",
@@ -1949,9 +1949,9 @@
       "bg": "#fef08a",
       "bg2": "#fde047",
       "layout": "split",
-      "duration": 13.316,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.172,
+      "audioUrl": "assets/voiceover/scene_074.mp3",
+      "audioDuration": 12.792
     },
     {
       "id": "scene_075",
@@ -1975,9 +1975,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 9.348,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.892,
+      "audioUrl": "assets/voiceover/scene_075.mp3",
+      "audioDuration": 7.512
     },
     {
       "id": "scene_076",
@@ -2001,9 +2001,9 @@
       "bg": "#0f172a",
       "bg2": "#1e293b",
       "layout": "split",
-      "duration": 6.461,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.788,
+      "audioUrl": "assets/voiceover/scene_076.mp3",
+      "audioDuration": 6.408
     },
     {
       "id": "scene_077",
@@ -2027,9 +2027,9 @@
       "bg": "#ccfbf1",
       "bg2": "#99f6e4",
       "layout": "split",
-      "duration": 11.44,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.276,
+      "audioUrl": "assets/voiceover/scene_077.mp3",
+      "audioDuration": 10.896
     },
     {
       "id": "scene_078",
@@ -2053,9 +2053,9 @@
       "bg": "#ffe135",
       "bg2": "#facc15",
       "layout": "split",
-      "duration": 11.079,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.052,
+      "audioUrl": "assets/voiceover/scene_078.mp3",
+      "audioDuration": 9.672
     },
     {
       "id": "scene_079",
@@ -2079,9 +2079,9 @@
       "bg": "#bae6fd",
       "bg2": "#7dd3fc",
       "layout": "split",
-      "duration": 8.554,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.924,
+      "audioUrl": "assets/voiceover/scene_079.mp3",
+      "audioDuration": 8.544
     },
     {
       "id": "scene_080",
@@ -2105,9 +2105,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 8.265,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.108,
+      "audioUrl": "assets/voiceover/scene_080.mp3",
+      "audioDuration": 7.728
     },
     {
       "id": "scene_081",
@@ -2131,9 +2131,9 @@
       "bg": "#ffe135",
       "bg2": "#f59e0b",
       "layout": "split",
-      "duration": 9.853,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.436,
+      "audioUrl": "assets/voiceover/scene_081.mp3",
+      "audioDuration": 10.056
     },
     {
       "id": "scene_082",
@@ -2157,9 +2157,9 @@
       "bg": "#ccfbf1",
       "bg2": "#5eead4",
       "layout": "split",
-      "duration": 9.708,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.084,
+      "audioUrl": "assets/voiceover/scene_082.mp3",
+      "audioDuration": 10.704
     },
     {
       "id": "scene_083",
@@ -2183,9 +2183,9 @@
       "bg": "#ffffff",
       "bg2": "#f8fafc",
       "layout": "split",
-      "duration": 5.379,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 4.82,
+      "audioUrl": "assets/voiceover/scene_083.mp3",
+      "audioDuration": 4.44
     },
     {
       "id": "scene_084",
@@ -2209,9 +2209,9 @@
       "bg": "#fffdf5",
       "bg2": "#fffdf5",
       "layout": "split",
-      "duration": 5.379,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 5.516,
+      "audioUrl": "assets/voiceover/scene_084.mp3",
+      "audioDuration": 5.136
     },
     {
       "id": "scene_085",
@@ -2235,9 +2235,9 @@
       "bg": "#09090b",
       "bg2": "#ef4444",
       "layout": "split",
-      "duration": 5.812,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.26,
+      "audioUrl": "assets/voiceover/scene_085.mp3",
+      "audioDuration": 5.88
     },
     {
       "id": "scene_086",
@@ -2261,9 +2261,9 @@
       "bg": "#EF4444",
       "bg2": "#991B1B",
       "layout": "hero",
-      "duration": 11.512,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.044,
+      "audioUrl": "assets/voiceover/scene_086.mp3",
+      "audioDuration": 11.664
     },
     {
       "id": "scene_087",
@@ -2287,9 +2287,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "quote",
-      "duration": 8.915,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.036,
+      "audioUrl": "assets/voiceover/scene_087.mp3",
+      "audioDuration": 7.656
     },
     {
       "id": "scene_088",
@@ -2313,9 +2313,9 @@
       "bg": "#FB923C",
       "bg2": "#EA580C",
       "layout": "stat",
-      "duration": 10.574,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.172,
+      "audioUrl": "assets/voiceover/scene_088.mp3",
+      "audioDuration": 9.792
     },
     {
       "id": "scene_089",
@@ -2339,9 +2339,9 @@
       "bg": "#1E293B",
       "bg2": "#0F172A",
       "layout": "split",
-      "duration": 11.296,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.94,
+      "audioUrl": "assets/voiceover/scene_089.mp3",
+      "audioDuration": 10.56
     },
     {
       "id": "scene_090",
@@ -2365,9 +2365,9 @@
       "bg": "#CBD5E1",
       "bg2": "#94A3B8",
       "layout": "split",
-      "duration": 12.811,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.108,
+      "audioUrl": "assets/voiceover/scene_090.mp3",
+      "audioDuration": 10.728
     },
     {
       "id": "scene_091",
@@ -2391,9 +2391,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 10.935,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.58,
+      "audioUrl": "assets/voiceover/scene_091.mp3",
+      "audioDuration": 10.2
     },
     {
       "id": "scene_092",
@@ -2417,9 +2417,9 @@
       "bg": "#FEF08A",
       "bg2": "#FACC15",
       "layout": "stat",
-      "duration": 11.007,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.012,
+      "audioUrl": "assets/voiceover/scene_092.mp3",
+      "audioDuration": 10.632
     },
     {
       "id": "scene_093",
@@ -2443,9 +2443,9 @@
       "bg": "#FFFDF5",
       "bg2": "#E2E8F0",
       "layout": "split",
-      "duration": 12.883,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.356,
+      "audioUrl": "assets/voiceover/scene_093.mp3",
+      "audioDuration": 11.976
     },
     {
       "id": "scene_094",
@@ -2469,9 +2469,9 @@
       "bg": "#FECACA",
       "bg2": "#FCA5A5",
       "layout": "split",
-      "duration": 11.224,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.372,
+      "audioUrl": "assets/voiceover/scene_094.mp3",
+      "audioDuration": 10.992
     },
     {
       "id": "scene_095",
@@ -2495,9 +2495,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 11.945,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.508,
+      "audioUrl": "assets/voiceover/scene_095.mp3",
+      "audioDuration": 10.128
     },
     {
       "id": "scene_096",
@@ -2521,9 +2521,9 @@
       "bg": "#1E1B4B",
       "bg2": "#0F172A",
       "layout": "hero",
-      "duration": 11.44,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.564,
+      "audioUrl": "assets/voiceover/scene_096.mp3",
+      "audioDuration": 11.184
     },
     {
       "id": "scene_097",
@@ -2547,9 +2547,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "stat",
-      "duration": 12.017,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.284,
+      "audioUrl": "assets/voiceover/scene_097.mp3",
+      "audioDuration": 11.904
     },
     {
       "id": "scene_098",
@@ -2573,9 +2573,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 10.718,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.34,
+      "audioUrl": "assets/voiceover/scene_098.mp3",
+      "audioDuration": 9.96
     },
     {
       "id": "scene_099",
@@ -2599,9 +2599,9 @@
       "bg": "#FED7AA",
       "bg2": "#FDBA74",
       "layout": "split",
-      "duration": 10.863,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.82,
+      "audioUrl": "assets/voiceover/scene_099.mp3",
+      "audioDuration": 10.44
     },
     {
       "id": "scene_100",
@@ -2625,9 +2625,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 11.512,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.172,
+      "audioUrl": "assets/voiceover/scene_100.mp3",
+      "audioDuration": 9.792
     },
     {
       "id": "scene_101",
@@ -2651,9 +2651,9 @@
       "bg": "#FCE7F3",
       "bg2": "#FBCFE8",
       "layout": "split",
-      "duration": 11.657,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.748,
+      "audioUrl": "assets/voiceover/scene_101.mp3",
+      "audioDuration": 10.368
     },
     {
       "id": "scene_102",
@@ -2677,9 +2677,9 @@
       "bg": "#EF4444",
       "bg2": "#B91C1C",
       "layout": "stat",
-      "duration": 13.316,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.284,
+      "audioUrl": "assets/voiceover/scene_102.mp3",
+      "audioDuration": 11.904
     },
     {
       "id": "scene_103",
@@ -2703,9 +2703,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "quote",
-      "duration": 12.522,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.54,
+      "audioUrl": "assets/voiceover/scene_103.mp3",
+      "audioDuration": 11.16
     },
     {
       "id": "scene_104",
@@ -2729,9 +2729,9 @@
       "bg": "#FFE135",
       "bg2": "#FDE047",
       "layout": "split",
-      "duration": 13.316,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.692,
+      "audioUrl": "assets/voiceover/scene_104.mp3",
+      "audioDuration": 12.312
     },
     {
       "id": "scene_105",
@@ -2755,9 +2755,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "hero",
-      "duration": 9.925,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.804,
+      "audioUrl": "assets/voiceover/scene_105.mp3",
+      "audioDuration": 8.424
     },
     {
       "id": "scene_106",
@@ -2781,9 +2781,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "hero",
-      "duration": 10.935,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.692,
+      "audioUrl": "assets/voiceover/scene_106.mp3",
+      "audioDuration": 9.312
     },
     {
       "id": "scene_107",
@@ -2807,9 +2807,9 @@
       "bg": "#0F172A",
       "bg2": "#1E293B",
       "layout": "stat",
-      "duration": 12.162,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.796,
+      "audioUrl": "assets/voiceover/scene_107.mp3",
+      "audioDuration": 10.416
     },
     {
       "id": "scene_108",
@@ -2833,9 +2833,9 @@
       "bg": "#FECACA",
       "bg2": "#FCA5A5",
       "layout": "split",
-      "duration": 11.368,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.372,
+      "audioUrl": "assets/voiceover/scene_108.mp3",
+      "audioDuration": 10.992
     },
     {
       "id": "scene_109",
@@ -2859,9 +2859,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "quote",
-      "duration": 11.007,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.548,
+      "audioUrl": "assets/voiceover/scene_109.mp3",
+      "audioDuration": 9.168
     },
     {
       "id": "scene_110",
@@ -2885,9 +2885,9 @@
       "bg": "#FB923C",
       "bg2": "#F97316",
       "layout": "split",
-      "duration": 11.224,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.772,
+      "audioUrl": "assets/voiceover/scene_110.mp3",
+      "audioDuration": 10.392
     },
     {
       "id": "scene_111",
@@ -2911,9 +2911,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 12.162,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.66,
+      "audioUrl": "assets/voiceover/scene_111.mp3",
+      "audioDuration": 11.28
     },
     {
       "id": "scene_112",
@@ -2937,9 +2937,9 @@
       "bg": "#1E293B",
       "bg2": "#0F172A",
       "layout": "split",
-      "duration": 12.089,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.252,
+      "audioUrl": "assets/voiceover/scene_112.mp3",
+      "audioDuration": 10.872
     },
     {
       "id": "scene_113",
@@ -2963,9 +2963,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 12.162,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.396,
+      "audioUrl": "assets/voiceover/scene_113.mp3",
+      "audioDuration": 11.016
     },
     {
       "id": "scene_114",
@@ -2989,9 +2989,9 @@
       "bg": "#EF4444",
       "bg2": "#B91C1C",
       "layout": "hero",
-      "duration": 11.368,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.412,
+      "audioUrl": "assets/voiceover/scene_114.mp3",
+      "audioDuration": 10.032
     },
     {
       "id": "scene_115",
@@ -3015,9 +3015,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "quote",
-      "duration": 12.883,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.996,
+      "audioUrl": "assets/voiceover/scene_115.mp3",
+      "audioDuration": 11.616
     },
     {
       "id": "scene_116",
@@ -3041,9 +3041,9 @@
       "bg": "#0F172A",
       "bg2": "#1E1B4B",
       "layout": "split",
-      "duration": 10.43,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.22,
+      "audioUrl": "assets/voiceover/scene_116.mp3",
+      "audioDuration": 9.84
     },
     {
       "id": "scene_117",
@@ -3067,9 +3067,9 @@
       "bg": "#FFFDF5",
       "bg2": "#E2E8F0",
       "layout": "split",
-      "duration": 12.522,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.108,
+      "audioUrl": "assets/voiceover/scene_117.mp3",
+      "audioDuration": 10.728
     },
     {
       "id": "scene_118",
@@ -3093,9 +3093,9 @@
       "bg": "#FFE135",
       "bg2": "#FDE047",
       "layout": "split",
-      "duration": 10.069,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.268,
+      "audioUrl": "assets/voiceover/scene_118.mp3",
+      "audioDuration": 9.888
     },
     {
       "id": "scene_119",
@@ -3119,9 +3119,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 11.729,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.108,
+      "audioUrl": "assets/voiceover/scene_119.mp3",
+      "audioDuration": 10.728
     },
     {
       "id": "scene_120",
@@ -3145,9 +3145,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 11.657,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.772,
+      "audioUrl": "assets/voiceover/scene_120.mp3",
+      "audioDuration": 10.392
     },
     {
       "id": "scene_121",
@@ -3171,9 +3171,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "quote",
-      "duration": 12.522,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.468,
+      "audioUrl": "assets/voiceover/scene_121.mp3",
+      "audioDuration": 11.088
     },
     {
       "id": "scene_122",
@@ -3197,9 +3197,9 @@
       "bg": "#1E293B",
       "bg2": "#0F172A",
       "layout": "split",
-      "duration": 10.791,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.644,
+      "audioUrl": "assets/voiceover/scene_122.mp3",
+      "audioDuration": 9.264
     },
     {
       "id": "scene_123",
@@ -3223,9 +3223,9 @@
       "bg": "#CBD5E1",
       "bg2": "#94A3B8",
       "layout": "split",
-      "duration": 13.316,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.212,
+      "audioUrl": "assets/voiceover/scene_123.mp3",
+      "audioDuration": 11.832
     },
     {
       "id": "scene_124",
@@ -3249,9 +3249,9 @@
       "bg": "#FEE2E2",
       "bg2": "#FCA5A5",
       "layout": "stat",
-      "duration": 12.883,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.692,
+      "audioUrl": "assets/voiceover/scene_124.mp3",
+      "audioDuration": 12.312
     },
     {
       "id": "scene_125",
@@ -3275,9 +3275,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "hero",
-      "duration": 10.646,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.148,
+      "audioUrl": "assets/voiceover/scene_125.mp3",
+      "audioDuration": 9.768
     },
     {
       "id": "scene_126",
@@ -3301,9 +3301,9 @@
       "bg": "#0F172A",
       "bg2": "#1E1B4B",
       "layout": "hero",
-      "duration": 11.079,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.644,
+      "audioUrl": "assets/voiceover/scene_126.mp3",
+      "audioDuration": 9.264
     },
     {
       "id": "scene_127",
@@ -3327,9 +3327,9 @@
       "bg": "#1E293B",
       "bg2": "#0F172A",
       "layout": "split",
-      "duration": 12.739,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.14,
+      "audioUrl": "assets/voiceover/scene_127.mp3",
+      "audioDuration": 11.76
     },
     {
       "id": "scene_128",
@@ -3353,9 +3353,9 @@
       "bg": "#FB923C",
       "bg2": "#EA580C",
       "layout": "stat",
-      "duration": 13.533,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.172,
+      "audioUrl": "assets/voiceover/scene_128.mp3",
+      "audioDuration": 12.792
     },
     {
       "id": "scene_129",
@@ -3379,9 +3379,9 @@
       "bg": "#09090B",
       "bg2": "#18181B",
       "layout": "split",
-      "duration": 13.677,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.956,
+      "audioUrl": "assets/voiceover/scene_129.mp3",
+      "audioDuration": 12.576
     },
     {
       "id": "scene_130",
@@ -3405,9 +3405,9 @@
       "bg": "#1E1B4B",
       "bg2": "#312E81",
       "layout": "split",
-      "duration": 12.955,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.148,
+      "audioUrl": "assets/voiceover/scene_130.mp3",
+      "audioDuration": 12.768
     },
     {
       "id": "scene_131",
@@ -3431,9 +3431,9 @@
       "bg": "#FEE2E2",
       "bg2": "#FCA5A5",
       "layout": "quote",
-      "duration": 11.801,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.964,
+      "audioUrl": "assets/voiceover/scene_131.mp3",
+      "audioDuration": 10.584
     },
     {
       "id": "scene_132",
@@ -3457,9 +3457,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "split",
-      "duration": 10.935,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.748,
+      "audioUrl": "assets/voiceover/scene_132.mp3",
+      "audioDuration": 10.368
     },
     {
       "id": "scene_133",
@@ -3483,9 +3483,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 13.172,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.964,
+      "audioUrl": "assets/voiceover/scene_133.mp3",
+      "audioDuration": 13.584
     },
     {
       "id": "scene_134",
@@ -3509,9 +3509,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 12.955,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.74,
+      "audioUrl": "assets/voiceover/scene_134.mp3",
+      "audioDuration": 12.36
     },
     {
       "id": "scene_135",
@@ -3535,9 +3535,9 @@
       "bg": "#EF4444",
       "bg2": "#991B1B",
       "layout": "stat",
-      "duration": 13.533,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.044,
+      "audioUrl": "assets/voiceover/scene_135.mp3",
+      "audioDuration": 11.664
     },
     {
       "id": "scene_136",
@@ -3561,9 +3561,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 11.729,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.484,
+      "audioUrl": "assets/voiceover/scene_136.mp3",
+      "audioDuration": 10.104
     },
     {
       "id": "scene_137",
@@ -3587,9 +3587,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 13.316,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.076,
+      "audioUrl": "assets/voiceover/scene_137.mp3",
+      "audioDuration": 12.696
     },
     {
       "id": "scene_138",
@@ -3613,9 +3613,9 @@
       "bg": "#EDE9FE",
       "bg2": "#DDD6FE",
       "layout": "split",
-      "duration": 12.45,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.484,
+      "audioUrl": "assets/voiceover/scene_138.mp3",
+      "audioDuration": 10.104
     },
     {
       "id": "scene_139",
@@ -3639,9 +3639,9 @@
       "bg": "#FFFDF5",
       "bg2": "#E2E8F0",
       "layout": "quote",
-      "duration": 14.182,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.404,
+      "audioUrl": "assets/voiceover/scene_139.mp3",
+      "audioDuration": 12.024
     },
     {
       "id": "scene_140",
@@ -3665,9 +3665,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "hero",
-      "duration": 13.388,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.812,
+      "audioUrl": "assets/voiceover/scene_140.mp3",
+      "audioDuration": 12.432
     },
     {
       "id": "scene_141",
@@ -3691,9 +3691,9 @@
       "bg": "#0F172A",
       "bg2": "#1E293B",
       "layout": "split",
-      "duration": 11.296,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.444,
+      "audioUrl": "assets/voiceover/scene_141.mp3",
+      "audioDuration": 11.064
     },
     {
       "id": "scene_142",
@@ -3717,9 +3717,9 @@
       "bg": "#BAE6FD",
       "bg2": "#7DD3FC",
       "layout": "split",
-      "duration": 8.915,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.796,
+      "audioUrl": "assets/voiceover/scene_142.mp3",
+      "audioDuration": 7.416
     },
     {
       "id": "scene_143",
@@ -3742,9 +3742,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 8.121,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.748,
+      "audioUrl": "assets/voiceover/scene_143.mp3",
+      "audioDuration": 7.368
     },
     {
       "id": "scene_144",
@@ -3768,9 +3768,9 @@
       "bg": "#FCE7F3",
       "bg2": "#FBCFE8",
       "layout": "hero",
-      "duration": 13.893,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.508,
+      "audioUrl": "assets/voiceover/scene_144.mp3",
+      "audioDuration": 13.128
     },
     {
       "id": "scene_145",
@@ -3794,9 +3794,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "split",
-      "duration": 13.388,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.596,
+      "audioUrl": "assets/voiceover/scene_145.mp3",
+      "audioDuration": 12.216
     },
     {
       "id": "scene_146",
@@ -3820,9 +3820,9 @@
       "bg": "#EF4444",
       "bg2": "#B91C1C",
       "layout": "split",
-      "duration": 12.667,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.596,
+      "audioUrl": "assets/voiceover/scene_146.mp3",
+      "audioDuration": 12.216
     },
     {
       "id": "scene_147",
@@ -3846,9 +3846,9 @@
       "bg": "#1E293B",
       "bg2": "#0F172A",
       "layout": "quote",
-      "duration": 12.234,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.692,
+      "audioUrl": "assets/voiceover/scene_147.mp3",
+      "audioDuration": 12.312
     },
     {
       "id": "scene_148",
@@ -3872,9 +3872,9 @@
       "bg": "#FB923C",
       "bg2": "#EA580C",
       "layout": "split",
-      "duration": 12.089,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.684,
+      "audioUrl": "assets/voiceover/scene_148.mp3",
+      "audioDuration": 11.304
     },
     {
       "id": "scene_149",
@@ -3898,9 +3898,9 @@
       "bg": "#991B1B",
       "bg2": "#7F1D1D",
       "layout": "split",
-      "duration": 13.677,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.5,
+      "audioUrl": "assets/voiceover/scene_149.mp3",
+      "audioDuration": 12.12
     },
     {
       "id": "scene_150",
@@ -3924,9 +3924,9 @@
       "bg": "#CBD5E1",
       "bg2": "#94A3B8",
       "layout": "split",
-      "duration": 12.667,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.828,
+      "audioUrl": "assets/voiceover/scene_150.mp3",
+      "audioDuration": 11.448
     },
     {
       "id": "scene_151",
@@ -3950,9 +3950,9 @@
       "bg": "#FFE135",
       "bg2": "#FDE047",
       "layout": "stat",
-      "duration": 13.966,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.548,
+      "audioUrl": "assets/voiceover/scene_151.mp3",
+      "audioDuration": 12.168
     },
     {
       "id": "scene_152",
@@ -3976,9 +3976,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 13.316,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.548,
+      "audioUrl": "assets/voiceover/scene_152.mp3",
+      "audioDuration": 12.168
     },
     {
       "id": "scene_153",
@@ -4002,9 +4002,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "quote",
-      "duration": 15.12,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.852,
+      "audioUrl": "assets/voiceover/scene_153.mp3",
+      "audioDuration": 11.472
     },
     {
       "id": "scene_154",
@@ -4028,9 +4028,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 11.512,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.82,
+      "audioUrl": "assets/voiceover/scene_154.mp3",
+      "audioDuration": 10.44
     },
     {
       "id": "scene_155",
@@ -4054,9 +4054,9 @@
       "bg": "#FCE7F3",
       "bg2": "#FBCFE8",
       "layout": "split",
-      "duration": 14.038,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.884,
+      "audioUrl": "assets/voiceover/scene_155.mp3",
+      "audioDuration": 12.504
     },
     {
       "id": "scene_156",
@@ -4080,9 +4080,9 @@
       "bg": "#1E293B",
       "bg2": "#0F172A",
       "layout": "split",
-      "duration": 12.811,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.772,
+      "audioUrl": "assets/voiceover/scene_156.mp3",
+      "audioDuration": 10.392
     },
     {
       "id": "scene_157",
@@ -4106,9 +4106,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "quote",
-      "duration": 13.028,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.348,
+      "audioUrl": "assets/voiceover/scene_157.mp3",
+      "audioDuration": 10.968
     },
     {
       "id": "scene_158",
@@ -4132,9 +4132,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 13.677,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 15.332,
+      "audioUrl": "assets/voiceover/scene_158.mp3",
+      "audioDuration": 14.952
     },
     {
       "id": "scene_159",
@@ -4157,9 +4157,9 @@
       "bg": "#FFFDF5",
       "bg2": "#E2E8F0",
       "layout": "split",
-      "duration": 7.471,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.868,
+      "audioUrl": "assets/voiceover/scene_159.mp3",
+      "audioDuration": 7.488
     },
     {
       "id": "scene_160",
@@ -4183,9 +4183,9 @@
       "bg": "#BAE6FD",
       "bg2": "#7DD3FC",
       "layout": "stat",
-      "duration": 13.605,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.772,
+      "audioUrl": "assets/voiceover/scene_160.mp3",
+      "audioDuration": 13.392
     },
     {
       "id": "scene_161",
@@ -4208,9 +4208,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "split",
-      "duration": 8.842,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.252,
+      "audioUrl": "assets/voiceover/scene_161.mp3",
+      "audioDuration": 7.872
     },
     {
       "id": "scene_162",
@@ -4234,9 +4234,9 @@
       "bg": "#FFE135",
       "bg2": "#FDE047",
       "layout": "hero",
-      "duration": 11.657,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.3,
+      "audioUrl": "assets/voiceover/scene_162.mp3",
+      "audioDuration": 10.92
     },
     {
       "id": "scene_163",
@@ -4260,9 +4260,9 @@
       "bg": "#FECACA",
       "bg2": "#FCA5A5",
       "layout": "split",
-      "duration": 12.883,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.004,
+      "audioUrl": "assets/voiceover/scene_163.mp3",
+      "audioDuration": 12.624
     },
     {
       "id": "scene_164",
@@ -4286,9 +4286,9 @@
       "bg": "#FCE7F3",
       "bg2": "#FBCFE8",
       "layout": "stat",
-      "duration": 12.883,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.796,
+      "audioUrl": "assets/voiceover/scene_164.mp3",
+      "audioDuration": 13.416
     },
     {
       "id": "scene_165",
@@ -4312,9 +4312,9 @@
       "bg": "#FED7AA",
       "bg2": "#FDBA74",
       "layout": "split",
-      "duration": 12.595,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.492,
+      "audioUrl": "assets/voiceover/scene_165.mp3",
+      "audioDuration": 11.112
     },
     {
       "id": "scene_166",
@@ -4338,9 +4338,9 @@
       "bg": "#BAE6FD",
       "bg2": "#7DD3FC",
       "layout": "split",
-      "duration": 12.739,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.428,
+      "audioUrl": "assets/voiceover/scene_166.mp3",
+      "audioDuration": 12.048
     },
     {
       "id": "scene_167",
@@ -4364,9 +4364,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 12.45,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.42,
+      "audioUrl": "assets/voiceover/scene_167.mp3",
+      "audioDuration": 11.04
     },
     {
       "id": "scene_168",
@@ -4390,9 +4390,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "quote",
-      "duration": 11.296,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.892,
+      "audioUrl": "assets/voiceover/scene_168.mp3",
+      "audioDuration": 10.512
     },
     {
       "id": "scene_169",
@@ -4416,9 +4416,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 11.368,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.812,
+      "audioUrl": "assets/voiceover/scene_169.mp3",
+      "audioDuration": 9.432
     },
     {
       "id": "scene_170",
@@ -4442,9 +4442,9 @@
       "bg": "#1E1B4B",
       "bg2": "#0F172A",
       "layout": "hero",
-      "duration": 12.378,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.732,
+      "audioUrl": "assets/voiceover/scene_170.mp3",
+      "audioDuration": 11.352
     },
     {
       "id": "scene_171",
@@ -4468,9 +4468,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "stat",
-      "duration": 12.955,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 15.092,
+      "audioUrl": "assets/voiceover/scene_171.mp3",
+      "audioDuration": 14.712
     },
     {
       "id": "scene_172",
@@ -4494,9 +4494,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "quote",
-      "duration": 15.409,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 14.372,
+      "audioUrl": "assets/voiceover/scene_172.mp3",
+      "audioDuration": 13.992
     },
     {
       "id": "scene_173",
@@ -4520,9 +4520,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 13.749,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.9,
+      "audioUrl": "assets/voiceover/scene_173.mp3",
+      "audioDuration": 11.52
     },
     {
       "id": "scene_174",
@@ -4546,9 +4546,9 @@
       "bg": "#FECACA",
       "bg2": "#FCA5A5",
       "layout": "split",
-      "duration": 14.615,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 14.228,
+      "audioUrl": "assets/voiceover/scene_174.mp3",
+      "audioDuration": 13.848
     },
     {
       "id": "scene_175",
@@ -4572,9 +4572,9 @@
       "bg": "#FFFDF5",
       "bg2": "#E2E8F0",
       "layout": "split",
-      "duration": 12.089,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.7,
+      "audioUrl": "assets/voiceover/scene_175.mp3",
+      "audioDuration": 10.32
     },
     {
       "id": "scene_176",
@@ -4598,9 +4598,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "hero",
-      "duration": 10.43,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.612,
+      "audioUrl": "assets/voiceover/scene_176.mp3",
+      "audioDuration": 8.232
     },
     {
       "id": "scene_177",
@@ -4623,9 +4623,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "split",
-      "duration": 9.997,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.148,
+      "audioUrl": "assets/voiceover/scene_177.mp3",
+      "audioDuration": 9.768
     },
     {
       "id": "scene_178",
@@ -4649,9 +4649,9 @@
       "bg": "#0F172A",
       "bg2": "#1E293B",
       "layout": "hero",
-      "duration": 12.955,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.692,
+      "audioUrl": "assets/voiceover/scene_178.mp3",
+      "audioDuration": 12.312
     },
     {
       "id": "scene_179",
@@ -4676,8 +4676,8 @@
       "bg2": "#B91C1C",
       "layout": "split",
       "duration": 13.46,
-      "audioUrl": null,
-      "audioDuration": null
+      "audioUrl": "assets/voiceover/scene_179.mp3",
+      "audioDuration": 13.08
     },
     {
       "id": "scene_180",
@@ -4701,9 +4701,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 15.481,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 16.34,
+      "audioUrl": "assets/voiceover/scene_180.mp3",
+      "audioDuration": 15.96
     },
     {
       "id": "scene_181",
@@ -4727,9 +4727,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 11.007,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.908,
+      "audioUrl": "assets/voiceover/scene_181.mp3",
+      "audioDuration": 12.528
     },
     {
       "id": "scene_182",
@@ -4753,9 +4753,9 @@
       "bg": "#FB923C",
       "bg2": "#EA580C",
       "layout": "split",
-      "duration": 13.677,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.452,
+      "audioUrl": "assets/voiceover/scene_182.mp3",
+      "audioDuration": 12.072
     },
     {
       "id": "scene_183",
@@ -4779,9 +4779,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "stat",
-      "duration": 14.615,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 14.804,
+      "audioUrl": "assets/voiceover/scene_183.mp3",
+      "audioDuration": 14.424
     },
     {
       "id": "scene_184",
@@ -4805,9 +4805,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "quote",
-      "duration": 13.244,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.492,
+      "audioUrl": "assets/voiceover/scene_184.mp3",
+      "audioDuration": 11.112
     },
     {
       "id": "scene_185",
@@ -4831,9 +4831,9 @@
       "bg": "#0F172A",
       "bg2": "#1E1B4B",
       "layout": "split",
-      "duration": 12.162,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.068,
+      "audioUrl": "assets/voiceover/scene_185.mp3",
+      "audioDuration": 11.688
     },
     {
       "id": "scene_186",
@@ -4857,9 +4857,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 14.038,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.356,
+      "audioUrl": "assets/voiceover/scene_186.mp3",
+      "audioDuration": 11.976
     },
     {
       "id": "scene_187",
@@ -4883,9 +4883,9 @@
       "bg": "#CBD5E1",
       "bg2": "#94A3B8",
       "layout": "split",
-      "duration": 13.244,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.476,
+      "audioUrl": "assets/voiceover/scene_187.mp3",
+      "audioDuration": 12.096
     },
     {
       "id": "scene_188",
@@ -4909,9 +4909,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 15.409,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.74,
+      "audioUrl": "assets/voiceover/scene_188.mp3",
+      "audioDuration": 12.36
     },
     {
       "id": "scene_189",
@@ -4935,9 +4935,9 @@
       "bg": "#FED7AA",
       "bg2": "#FDBA74",
       "layout": "split",
-      "duration": 12.522,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.676,
+      "audioUrl": "assets/voiceover/scene_189.mp3",
+      "audioDuration": 13.296
     },
     {
       "id": "scene_190",
@@ -4961,9 +4961,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 13.316,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.068,
+      "audioUrl": "assets/voiceover/scene_190.mp3",
+      "audioDuration": 11.688
     },
     {
       "id": "scene_191",
@@ -4987,9 +4987,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "quote",
-      "duration": 9.203,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.828,
+      "audioUrl": "assets/voiceover/scene_191.mp3",
+      "audioDuration": 8.448
     },
     {
       "id": "scene_192",
@@ -5013,9 +5013,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 12.162,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.7,
+      "audioUrl": "assets/voiceover/scene_192.mp3",
+      "audioDuration": 10.32
     },
     {
       "id": "scene_193",
@@ -5039,9 +5039,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 10.574,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.772,
+      "audioUrl": "assets/voiceover/scene_193.mp3",
+      "audioDuration": 10.392
     },
     {
       "id": "scene_194",
@@ -5065,9 +5065,9 @@
       "bg": "#1E1B4B",
       "bg2": "#0F172A",
       "layout": "hero",
-      "duration": 11.801,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.06,
+      "audioUrl": "assets/voiceover/scene_194.mp3",
+      "audioDuration": 10.68
     },
     {
       "id": "scene_195",
@@ -5091,9 +5091,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "stat",
-      "duration": 8.482,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.092,
+      "audioUrl": "assets/voiceover/scene_195.mp3",
+      "audioDuration": 8.712
     },
     {
       "id": "scene_196",
@@ -5117,9 +5117,9 @@
       "bg": "#1E1B4B",
       "bg2": "#0F172A",
       "layout": "split",
-      "duration": 10.718,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.1,
+      "audioUrl": "assets/voiceover/scene_196.mp3",
+      "audioDuration": 9.72
     },
     {
       "id": "scene_197",
@@ -5143,9 +5143,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 11.44,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.14,
+      "audioUrl": "assets/voiceover/scene_197.mp3",
+      "audioDuration": 11.76
     },
     {
       "id": "scene_198",
@@ -5169,9 +5169,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "split",
-      "duration": 10.502,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.796,
+      "audioUrl": "assets/voiceover/scene_198.mp3",
+      "audioDuration": 10.416
     },
     {
       "id": "scene_199",
@@ -5195,9 +5195,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 12.017,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.756,
+      "audioUrl": "assets/voiceover/scene_199.mp3",
+      "audioDuration": 11.376
     },
     {
       "id": "scene_200",
@@ -5221,9 +5221,9 @@
       "bg": "#FB923C",
       "bg2": "#F97316",
       "layout": "split",
-      "duration": 9.203,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.332,
+      "audioUrl": "assets/voiceover/scene_200.mp3",
+      "audioDuration": 8.952
     },
     {
       "id": "scene_201",
@@ -5247,9 +5247,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 11.44,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.964,
+      "audioUrl": "assets/voiceover/scene_201.mp3",
+      "audioDuration": 10.584
     },
     {
       "id": "scene_202",
@@ -5273,9 +5273,9 @@
       "bg": "#1E1B4B",
       "bg2": "#0F172A",
       "layout": "split",
-      "duration": 7.616,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.532,
+      "audioUrl": "assets/voiceover/scene_202.mp3",
+      "audioDuration": 7.152
     },
     {
       "id": "scene_203",
@@ -5299,9 +5299,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 13.966,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.916,
+      "audioUrl": "assets/voiceover/scene_203.mp3",
+      "audioDuration": 13.536
     },
     {
       "id": "scene_204",
@@ -5325,9 +5325,9 @@
       "bg": "#EF4444",
       "bg2": "#B91C1C",
       "layout": "split",
-      "duration": 9.203,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.468,
+      "audioUrl": "assets/voiceover/scene_204.mp3",
+      "audioDuration": 8.088
     },
     {
       "id": "scene_205",
@@ -5351,9 +5351,9 @@
       "bg": "#FFE135",
       "bg2": "#FDE047",
       "layout": "stat",
-      "duration": 15.409,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 14.9,
+      "audioUrl": "assets/voiceover/scene_205.mp3",
+      "audioDuration": 14.52
     },
     {
       "id": "scene_206",
@@ -5377,9 +5377,9 @@
       "bg": "#1E293B",
       "bg2": "#0F172A",
       "layout": "split",
-      "duration": 10.863,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.036,
+      "audioUrl": "assets/voiceover/scene_206.mp3",
+      "audioDuration": 10.656
     },
     {
       "id": "scene_207",
@@ -5403,9 +5403,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "stat",
-      "duration": 13.388,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.964,
+      "audioUrl": "assets/voiceover/scene_207.mp3",
+      "audioDuration": 13.584
     },
     {
       "id": "scene_208",
@@ -5429,9 +5429,9 @@
       "bg": "#FCE7F3",
       "bg2": "#FBCFE8",
       "layout": "split",
-      "duration": 12.955,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.076,
+      "audioUrl": "assets/voiceover/scene_208.mp3",
+      "audioDuration": 12.696
     },
     {
       "id": "scene_209",
@@ -5455,9 +5455,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 14.904,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 16.316,
+      "audioUrl": "assets/voiceover/scene_209.mp3",
+      "audioDuration": 15.936
     },
     {
       "id": "scene_210",
@@ -5481,9 +5481,9 @@
       "bg": "#FEE2E2",
       "bg2": "#FCA5A5",
       "layout": "split",
-      "duration": 9.853,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.044,
+      "audioUrl": "assets/voiceover/scene_210.mp3",
+      "audioDuration": 8.664
     },
     {
       "id": "scene_211",
@@ -5507,9 +5507,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 11.007,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.484,
+      "audioUrl": "assets/voiceover/scene_211.mp3",
+      "audioDuration": 10.104
     },
     {
       "id": "scene_212",
@@ -5533,9 +5533,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "split",
-      "duration": 14.326,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.196,
+      "audioUrl": "assets/voiceover/scene_212.mp3",
+      "audioDuration": 12.816
     },
     {
       "id": "scene_213",
@@ -5559,9 +5559,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "split",
-      "duration": 13.388,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.596,
+      "audioUrl": "assets/voiceover/scene_213.mp3",
+      "audioDuration": 12.216
     },
     {
       "id": "scene_214",
@@ -5585,9 +5585,9 @@
       "bg": "#1E1B4B",
       "bg2": "#0F172A",
       "layout": "split",
-      "duration": 9.853,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.036,
+      "audioUrl": "assets/voiceover/scene_214.mp3",
+      "audioDuration": 10.656
     },
     {
       "id": "scene_215",
@@ -5611,9 +5611,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "stat",
-      "duration": 14.399,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 15.092,
+      "audioUrl": "assets/voiceover/scene_215.mp3",
+      "audioDuration": 14.712
     },
     {
       "id": "scene_216",
@@ -5637,9 +5637,9 @@
       "bg": "#FED7AA",
       "bg2": "#FDBA74",
       "layout": "split",
-      "duration": 11.584,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.692,
+      "audioUrl": "assets/voiceover/scene_216.mp3",
+      "audioDuration": 12.312
     },
     {
       "id": "scene_217",
@@ -5663,9 +5663,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 15.842,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 15.116,
+      "audioUrl": "assets/voiceover/scene_217.mp3",
+      "audioDuration": 14.736
     },
     {
       "id": "scene_218",
@@ -5689,9 +5689,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "stat",
-      "duration": 11.368,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.844,
+      "audioUrl": "assets/voiceover/scene_218.mp3",
+      "audioDuration": 13.464
     },
     {
       "id": "scene_219",
@@ -5715,9 +5715,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 13.244,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 15.116,
+      "audioUrl": "assets/voiceover/scene_219.mp3",
+      "audioDuration": 14.736
     },
     {
       "id": "scene_220",
@@ -5741,9 +5741,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "hero",
-      "duration": 11.44,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.468,
+      "audioUrl": "assets/voiceover/scene_220.mp3",
+      "audioDuration": 11.088
     },
     {
       "id": "scene_221",
@@ -5767,9 +5767,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 13.893,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.236,
+      "audioUrl": "assets/voiceover/scene_221.mp3",
+      "audioDuration": 11.856
     },
     {
       "id": "scene_222",
@@ -5793,9 +5793,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "stat",
-      "duration": 15.264,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 16.22,
+      "audioUrl": "assets/voiceover/scene_222.mp3",
+      "audioDuration": 15.84
     },
     {
       "id": "scene_223",
@@ -5819,9 +5819,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "stat",
-      "duration": 13.028,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.668,
+      "audioUrl": "assets/voiceover/scene_223.mp3",
+      "audioDuration": 12.288
     },
     {
       "id": "scene_224",
@@ -5845,9 +5845,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 14.326,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 15.26,
+      "audioUrl": "assets/voiceover/scene_224.mp3",
+      "audioDuration": 14.88
     },
     {
       "id": "scene_225",
@@ -5871,9 +5871,9 @@
       "bg": "#BAE6FD",
       "bg2": "#7DD3FC",
       "layout": "split",
-      "duration": 13.244,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.332,
+      "audioUrl": "assets/voiceover/scene_225.mp3",
+      "audioDuration": 11.952
     },
     {
       "id": "scene_226",
@@ -5897,9 +5897,9 @@
       "bg": "#FFE135",
       "bg2": "#FDE047",
       "layout": "split",
-      "duration": 11.657,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.036,
+      "audioUrl": "assets/voiceover/scene_226.mp3",
+      "audioDuration": 10.656
     },
     {
       "id": "scene_227",
@@ -5923,9 +5923,9 @@
       "bg": "#FFFDF5",
       "bg2": "#E2E8F0",
       "layout": "split",
-      "duration": 11.945,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.02,
+      "audioUrl": "assets/voiceover/scene_227.mp3",
+      "audioDuration": 11.64
     },
     {
       "id": "scene_228",
@@ -5949,9 +5949,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 14.326,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.556,
+      "audioUrl": "assets/voiceover/scene_228.mp3",
+      "audioDuration": 13.176
     },
     {
       "id": "scene_229",
@@ -5975,9 +5975,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 14.038,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.316,
+      "audioUrl": "assets/voiceover/scene_229.mp3",
+      "audioDuration": 12.936
     },
     {
       "id": "scene_230",
@@ -6001,9 +6001,9 @@
       "bg": "#FEF9C3",
       "bg2": "#FDE047",
       "layout": "split",
-      "duration": 11.512,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.492,
+      "audioUrl": "assets/voiceover/scene_230.mp3",
+      "audioDuration": 11.112
     },
     {
       "id": "scene_231",
@@ -6027,9 +6027,9 @@
       "bg": "#FCE7F3",
       "bg2": "#FBCFE8",
       "layout": "quote",
-      "duration": 13.1,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.164,
+      "audioUrl": "assets/voiceover/scene_231.mp3",
+      "audioDuration": 11.784
     },
     {
       "id": "scene_232",
@@ -6053,9 +6053,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "split",
-      "duration": 8.77,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 8.156,
+      "audioUrl": "assets/voiceover/scene_232.mp3",
+      "audioDuration": 7.776
     },
     {
       "id": "scene_233",
@@ -6078,9 +6078,9 @@
       "bg": "#1E1B4B",
       "bg2": "#0F172A",
       "layout": "hero",
-      "duration": 10.213,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.404,
+      "audioUrl": "assets/voiceover/scene_233.mp3",
+      "audioDuration": 9.024
     },
     {
       "id": "scene_234",
@@ -6104,9 +6104,9 @@
       "bg": "#FFE135",
       "bg2": "#FACC15",
       "layout": "hero",
-      "duration": 11.945,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 12.428,
+      "audioUrl": "assets/voiceover/scene_234.mp3",
+      "audioDuration": 12.048
     },
     {
       "id": "scene_235",
@@ -6130,9 +6130,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 12.667,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 13.052,
+      "audioUrl": "assets/voiceover/scene_235.mp3",
+      "audioDuration": 12.672
     },
     {
       "id": "scene_236",
@@ -6156,9 +6156,9 @@
       "bg": "#CCFBF1",
       "bg2": "#99F6E4",
       "layout": "split",
-      "duration": 13.172,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 5.78,
+      "audioUrl": "assets/voiceover/scene_236.mp3",
+      "audioDuration": 5.4
     },
     {
       "id": "scene_237",
@@ -6182,9 +6182,9 @@
       "bg": "#E0F2FE",
       "bg2": "#BAE6FD",
       "layout": "split",
-      "duration": 14.11,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 14.564,
+      "audioUrl": "assets/voiceover/scene_237.mp3",
+      "audioDuration": 14.184
     },
     {
       "id": "scene_238",
@@ -6208,9 +6208,9 @@
       "bg": "#FED7AA",
       "bg2": "#FDBA74",
       "layout": "stat",
-      "duration": 14.759,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 16.052,
+      "audioUrl": "assets/voiceover/scene_238.mp3",
+      "audioDuration": 15.672
     },
     {
       "id": "scene_239",
@@ -6234,9 +6234,9 @@
       "bg": "#FCE7F3",
       "bg2": "#FBCFE8",
       "layout": "split",
-      "duration": 14.038,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 15.62,
+      "audioUrl": "assets/voiceover/scene_239.mp3",
+      "audioDuration": 15.24
     },
     {
       "id": "scene_240",
@@ -6260,9 +6260,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "stat",
-      "duration": 12.017,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.532,
+      "audioUrl": "assets/voiceover/scene_240.mp3",
+      "audioDuration": 10.152
     },
     {
       "id": "scene_241",
@@ -6286,9 +6286,9 @@
       "bg": "#FFE135",
       "bg2": "#FDE047",
       "layout": "quote",
-      "duration": 12.883,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 11.348,
+      "audioUrl": "assets/voiceover/scene_241.mp3",
+      "audioDuration": 10.968
     },
     {
       "id": "scene_242",
@@ -6312,9 +6312,9 @@
       "bg": "#FFFDF5",
       "bg2": "#FEF9C3",
       "layout": "split",
-      "duration": 7.399,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 6.26,
+      "audioUrl": "assets/voiceover/scene_242.mp3",
+      "audioDuration": 5.88
     },
     {
       "id": "scene_243",
@@ -6338,9 +6338,9 @@
       "bg": "#09090B",
       "bg2": "#EF4444",
       "layout": "split",
-      "duration": 10.574,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 9.644,
+      "audioUrl": "assets/voiceover/scene_243.mp3",
+      "audioDuration": 9.264
     },
     {
       "id": "scene_244",
@@ -6364,9 +6364,9 @@
       "bg": "#CCFBF1",
       "bg2": "#5EEAD4",
       "layout": "hero",
-      "duration": 12.306,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 10.724,
+      "audioUrl": "assets/voiceover/scene_244.mp3",
+      "audioDuration": 10.344
     },
     {
       "id": "scene_245",
@@ -6390,9 +6390,9 @@
       "bg": "#0F172A",
       "bg2": "#1E293B",
       "layout": "hero",
-      "duration": 7.616,
-      "audioUrl": null,
-      "audioDuration": null
+      "duration": 7.508,
+      "audioUrl": "assets/voiceover/scene_245.mp3",
+      "audioDuration": 7.128
     }
   ]
 }

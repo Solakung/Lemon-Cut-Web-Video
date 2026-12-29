@@ -302,15 +302,19 @@
               <select id="host-a-rate">
                 <option value="-6%">ช้า (-6%)</option>
                 <option value="+0%">ปกติ (0%)</option>
-                <option value="+4%" selected>กระชับ (+4%)</option>
-                <option value="+10%">เร็ว (+10%)</option>
+                <option value="+2%" selected>กระชับนิด (+2%)</option>
+                <option value="+4%">กระชับ (+4%)</option>
+                <option value="+6%">เร็ว (+6%)</option>
+                <option value="+10%">เร็วมาก (+10%)</option>
               </select>
             </div>
             <div class="field">
               <label for="host-a-pitch">โทนเสียง Host A</label>
               <select id="host-a-pitch">
                 <option value="-4Hz">ทุ้ม (-4Hz)</option>
-                <option value="+0Hz" selected>ปกติ (0Hz)</option>
+                <option value="-2Hz">ทุ้มนิด (-2Hz)</option>
+                <option value="+0Hz">ปกติ (0Hz)</option>
+                <option value="+2Hz" selected>สดใสนิด (+2Hz)</option>
                 <option value="+4Hz">สดใส (+4Hz)</option>
               </select>
             </div>
@@ -333,23 +337,27 @@
               <label for="host-b-rate">ความเร็ว Host B</label>
               <select id="host-b-rate">
                 <option value="-6%">ช้า (-6%)</option>
-                <option value="+0%">ปกติ (0%)</option>
-                <option value="+4%" selected>กระชับ (+4%)</option>
-                <option value="+10%">เร็ว (+10%)</option>
+                <option value="+0%" selected>ปกติ (0%)</option>
+                <option value="+2%">กระชับนิด (+2%)</option>
+                <option value="+4%">กระชับ (+4%)</option>
+                <option value="+6%">เร็ว (+6%)</option>
+                <option value="+10%">เร็วมาก (+10%)</option>
               </select>
             </div>
             <div class="field">
               <label for="host-b-pitch">โทนเสียง Host B</label>
               <select id="host-b-pitch">
                 <option value="-4Hz">ทุ้ม (-4Hz)</option>
-                <option value="+0Hz" selected>ปกติ (0Hz)</option>
+                <option value="-2Hz" selected>นิ่ง/ทุ้มนิด (-2Hz)</option>
+                <option value="+0Hz">ปกติ (0Hz)</option>
+                <option value="+2Hz">สดใสนิด (+2Hz)</option>
                 <option value="+4Hz">สดใส (+4Hz)</option>
               </select>
             </div>
           </div>
 
           <button id="btn-sync-voices" class="btn btn-teal" type="button">
-            สร้างเสียงพากย์จริงทุกฉากเพื่อฟังพรีวิว
+            เช็ก / ซิงก์เสียงพากย์จริงทุกฉาก
           </button>
         </div>
 
@@ -395,12 +403,14 @@
     <!-- Right Stage: Live Preview + Export Panel -->
     <section class="stage-panel">
       <div class="stage-frame">
-        <div class="canvas-wrap" id="canvas-wrap">
-          <canvas id="preview-canvas" width="1280" height="720"></canvas>
-          <button id="play-overlay" class="stage-overlay-btn" type="button" aria-label="เล่นพรีวิววิดีโอ">
-            <div class="big-play-circle">&#9654;</div>
-            <span id="overlay-hint" class="overlay-hint">คลิกเพื่อเล่นพรีวิว (หรือกด Space)</span>
-          </button>
+        <div class="canvas-stage-bg">
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="preview-canvas" width="1280" height="720"></canvas>
+            <button id="play-overlay" class="stage-overlay-btn" type="button" aria-label="เล่นพรีวิววิดีโอ">
+              <div class="big-play-circle">&#9654;</div>
+              <span id="overlay-hint" class="overlay-hint">คลิกเพื่อเล่นพรีวิว (หรือกด Space)</span>
+            </button>
+          </div>
         </div>
 
         <div class="transport">
@@ -423,9 +433,11 @@
             <div class="transport-group">
               <span id="stage-scene-badge" class="muted-note">ฉาก #1</span>
               <span id="target-30m-badge" class="scene-row-dur synced" title="ความยาวคลิปเทียบเป้าหมาย 30 นาที">00:00 / 30:00 นาที</span>
-              <button id="btn-quick-sync" class="btn btn-teal btn-sm" type="button">ซิงก์เสียงพากย์จริง</button>
+              <button id="btn-quick-sync" class="btn btn-teal btn-sm" type="button">เสียงพากย์พร้อม</button>
             </div>
           </div>
+
+          <div id="act-jump-strip" class="act-jump-strip" aria-label="ข้ามไปแต่ละองก์"></div>
         </div>
       </div>
 

@@ -486,13 +486,14 @@ button, input, select, textarea {
 .stage-panel {
   display: flex;
   flex-direction: column;
-  padding: 18px 24px;
-  gap: 14px;
+  padding: 14px 20px 24px;
+  gap: 12px;
   overflow-y: auto;
   min-height: 0;
 }
 
 .stage-frame {
+  flex-shrink: 0;
   background: #07090d;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
@@ -500,9 +501,17 @@ button, input, select, textarea {
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
 }
 
+.canvas-stage-bg {
+  background: #06080d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .canvas-wrap {
   position: relative;
   width: 100%;
+  max-width: min(100%, calc(56vh * 16 / 9));
   aspect-ratio: 16 / 9;
   background: #0a0e16;
   cursor: pointer;
@@ -512,7 +521,38 @@ button, input, select, textarea {
 
 .canvas-wrap.portrait {
   aspect-ratio: 9 / 16;
-  max-width: 340px;
+  max-width: min(320px, calc(56vh * 9 / 16));
+}
+
+.act-jump-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.act-pill {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.act-pill:hover {
+  border-color: var(--accent-amber);
+  color: var(--text-primary);
+}
+
+.act-pill.active {
+  background: var(--accent-amber);
+  color: #0d1117;
+  border-color: var(--accent-amber);
 }
 
 #preview-canvas {
@@ -646,6 +686,7 @@ input[type="range"] {
 
 /* Export & Render Output Card */
 .export-card {
+  flex-shrink: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
